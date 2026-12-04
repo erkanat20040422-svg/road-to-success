@@ -1,0 +1,177 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GameShell, type GameShellProps } from './GameShell';
+import { useLayout } from './layoutContext';
+
+const JSDOM_SIZE = { w: window.innerWidth, h: window.innerHeight };
+
+function setViewport(w: number, h: number) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: w });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: h });
+}
+
+function LayoutProbe() {
+  const { k, narrow, sideOpen } = useLayout();
+  return <output data-testid="probe">{JSON.stringify({ k, narrow, sideOpen })}</output>;
+}
+
+function probe(): unknown {
+  return JSON.parse(screen.getByTestId('probe').textContent);
+}
+
+function Shell(props: Partial<GameShellProps>) {
+  return (
+    <GameShell
+      top={<button type="button">top-button</button>}
+      scene={<LayoutProbe />}
+      dialog={<p>dialog-slot</p>}
+      answer={<button type="button">opener</button>}
+      side={
+        <div>
+          <button type="button">side-first</button>
+          <button type="button">side-last</button>
+        </div>
+      }
+      sideLabel="side-label"
+      {...props}
+    />
+  );
+}
+
+function root(container: HTMLElement): HTMLElement {
+  const el = container.querySelector<HTMLElement>('.gs-root');
+  if (!el) throw new Error('.gs-root не найден');
+  return el;
+}
+
+describe('GameShell', () => {
+  afterEach(() => {
+    setViewport(JSDOM_SIZE.w, JSDOM_SIZE.h);
+  });
+
+  it('рисует все слоты и ставит --u на свой корень и на <html>', () => {
+    setViewport(1280, 720);
+    const { container } = render(<Shell />);
+
+    expect(screen.getByText('top-button')).toBeInTheDocument();
+    expect(screen.getByText('dialog-slot')).toBeInTheDocument();
+    expect(screen.getByText('opener')).toBeInTheDocument();
+    expect(root(container).style.getPropertyValue('--u')).toBe('4px');
+    expect(document.documentElement.style.getPropertyValue('--u')).toBe('4px');
+  });
+
+  it('пересчитывает масштаб на resize', async () => {
+    setViewport(1280, 720);
+    const { container } = render(<Shell />);
+
+    setViewport(800, 600);
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    await waitFor(() => {
+      expect(root(container).style.getPropertyValue('--u')).toBe('2px');
+    });
+    expect(probe()).toEqual({ k: 2, narrow: true, sideOpen: false });
+  });
+
+  it('убирает --u с <html> при размонтировании', () => {
+    setViewport(1280, 720);
+    const { unmount } = render(<Shell />);
+    unmount();
+    expect(document.documentElement.style.getPropertyValue('--u')).toBe('');
+  });
+
+  it('useLayout отдаёт k, narrow и sideOpen', () => {
+    setViewport(1024, 600);
+    render(<Shell sideOpen />);
+    expect(probe()).toEqual({ k: 3, narrow: false, sideOpen: true });
+  });
+
+  it('без слота side sideOpen не открывает ничего', () => {
+    setViewport(1280, 720);
+    const { container } = render(<Shell side={undefined} sideOpen />);
+    expect(root(container).dataset.side).toBe('closed');
+    expect(probe()).toMatchObject({ sideOpen: false });
+  });
+
+  describe('широкое окно', () => {
+    it('колонка закрыта: скрыта от скринридера', () => {
+      setViewport(1280, 720);
+      const { container } = render(<Shell />);
+      expect(root(container).dataset.side).toBe('closed');
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    });
+
+    it('колонка открыта: справа, без модального окна', () => {
+      setViewport(1280, 720);
+      const { container } = render(<Shell sideOpen />);
+      expect(root(container).dataset.side).toBe('column');
+      expect(screen.getByRole('complementary', { name: 'side-label' })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('Esc колонку не закрывает', () => {
+      setViewport(1280, 720);
+      const onSideClose = vi.fn();
+      render(<Shell sideOpen onSideClose={onSideClose} />);
+      fireEvent.keyDown(screen.getByText('side-first'), { key: 'Escape' });
+      expect(onSideClose).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('узкое окно (< 900 px)', () => {
+    it('советник — модальное окно поверх, фокус внутри', () => {
+      setViewport(800, 600);
+      const { container } = render(<Shell sideOpen />);
+
+      expect(root(container).dataset.side).toBe('modal');
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+      const dialog = screen.getByRole('dialog', { name: 'side-label' });
+      expect(dialog).toHaveAttribute('aria-modal', 'true');
+      expect(screen.getByText('side-first')).toHaveFocus();
+    });
+
+    it('Esc и щелчок мимо окна закрывают', () => {
+      setViewport(800, 600);
+      const onSideClose = vi.fn();
+      const { container } = render(<Shell sideOpen onSideClose={onSideClose} />);
+
+      fireEvent.keyDown(screen.getByText('side-first'), { key: 'Escape' });
+      expect(onSideClose).toHaveBeenCalledTimes(1);
+
+      const backdrop = container.querySelector('.gs-backdrop');
+      if (!backdrop) throw new Error('.gs-backdrop не найден');
+      fireEvent.click(backdrop);
+      expect(onSideClose).toHaveBeenCalledTimes(2);
+    });
+
+    it('Tab не выходит из окна', () => {
+      setViewport(800, 600);
+      render(<Shell sideOpen />);
+      const first = screen.getByText('side-first');
+      const last = screen.getByText('side-last');
+
+      last.focus();
+      fireEvent.keyDown(last, { key: 'Tab' });
+      expect(first).toHaveFocus();
+
+      fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+      expect(last).toHaveFocus();
+    });
+
+    it('после закрытия фокус возвращается туда, откуда открыли', () => {
+      setViewport(800, 600);
+      const { rerender } = render(<Shell />);
+      const opener = screen.getByText('opener');
+      opener.focus();
+
+      rerender(<Shell sideOpen />);
+      expect(screen.getByText('side-first')).toHaveFocus();
+
+      rerender(<Shell sideOpen={false} />);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(opener).toHaveFocus();
+    });
+  });
+});

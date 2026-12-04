@@ -1,0 +1,87 @@
+/*
+ * Токены интерфейса. Цвета — только из palette.css.
+ * Всё, что зависит от масштаба, задано классами, а не переменными: значение var(--u) внутри
+ * пользовательского свойства вычисляется там, где свойство объявлено, а --u ставит GameShell.
+ */
+:root {
+  /* Фолбэк до первого кадра GameShell и вне его. */
+  --u: 2px;
+
+  --font-body: 'Ark Pixel 10px', monospace;
+  --font-title: 'Press Start 2P', monospace;
+
+  /*
+   * Кольцо фокуса. На тёмном (TopBar, --c-ink-soft) — --c-accent, 3.26:1.
+   * На светлом (бумага, кнопки, окно советника) GameShell переключает на --c-accent-dark:
+   * 4.33:1 на --c-paper, 3.66:1 на --c-paper-2, 3.86:1 на --c-ai-light. --c-accent там ниже 3:1.
+   */
+  --focus-ring: var(--c-accent);
+}
+
+/* --- Рамки окон: box-shadow в 1 логический px, без border (не меняет размер блока). --- */
+
+/* Обычное окно: тёмный контур и светлая кромка внутри. */
+.frame {
+  background: var(--c-paper);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-ink),
+    inset 0 0 0 calc(var(--u) * 2) var(--c-white);
+}
+
+/* Окно ИИ-советника: свой цвет, чтобы его сразу узнавали. */
+.frame--ai {
+  background: var(--c-ai-light);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-ai-dark),
+    inset 0 0 0 calc(var(--u) * 2) var(--c-white);
+}
+
+/* Плашка с именем говорящего. */
+.frame--plate {
+  background: var(--c-ink-soft);
+  color: var(--c-paper);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink);
+}
+
+/* --- Кнопки --- */
+
+/* Кнопка с текстом: ink на --c-paper 12.84:1, при наведении ink на --c-accent-light 8.45:1. */
+.pixel-btn {
+  display: inline-block;
+  height: calc(var(--u) * 16);
+  padding: calc(var(--u) * 2) calc(var(--u) * 6);
+  color: var(--c-ink);
+  background: var(--c-paper);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-ink),
+    inset 0 calc(var(--u) * -2) 0 0 var(--c-paper-2);
+  white-space: nowrap;
+}
+
+.pixel-btn:hover,
+.pixel-btn[aria-pressed='true'],
+.pixel-btn[aria-expanded='true'] {
+  background: var(--c-accent-light);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-accent-dark),
+    inset 0 calc(var(--u) * -2) 0 0 var(--c-accent);
+}
+
+.pixel-btn:active {
+  box-shadow: inset 0 0 0 var(--u) var(--c-accent-dark);
+}
+
+/* Кнопка-иконка 10×10: иконка 8×8 и отступ 1. */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  color: inherit;
+}
+
+.icon-btn svg {
+  display: block;
+  width: calc(var(--u) * 8);
+  height: calc(var(--u) * 8);
+}

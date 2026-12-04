@@ -1,0 +1,5 @@
+/* Глобальные стили игры. Порядок важен: палитра → шрифты → токены → сброс и типографика. */
+@import './palette.css';
+@import './fonts.css';
+@import './tokens.css';
+@import './base.css';

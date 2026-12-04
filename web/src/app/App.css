@@ -1,0 +1,95 @@
+/* Заглушки зон демо (T-07). Всё в логических px через --u. */
+
+.demo-tag {
+  color: var(--c-ink-soft);
+}
+
+/* Сцена: ink на --c-sky 9.31:1, --c-ink-soft на --c-sky 6.25:1. */
+.demo-scene {
+  position: relative;
+  height: 100%;
+  padding: calc(var(--u) * 4) calc(var(--u) * 6);
+  background: var(--c-sky);
+  box-shadow: inset 0 0 0 var(--u) var(--c-sky-deep);
+}
+
+.demo-scene .title {
+  margin-bottom: calc(var(--u) * 2);
+}
+
+.demo-scene__paused {
+  color: var(--c-accent-dark);
+}
+
+.demo-scene__status {
+  position: absolute;
+  right: calc(var(--u) * 6);
+  bottom: calc(var(--u) * 10);
+  color: var(--c-ink-soft);
+}
+
+/* Диалог: 3 строки по 12 + рамка 2 + отступ 2 сверху и снизу = 44. */
+.demo-dialog {
+  position: relative;
+  height: 100%;
+  padding: calc(var(--u) * 4) calc(var(--u) * 6);
+}
+
+.demo-dialog__text {
+  height: calc(var(--u) * 36);
+  overflow: hidden;
+}
+
+/* Плашка с именем заходит на верхнюю рамку и не задевает первую строку текста. */
+.demo-dialog__name,
+.demo-dialog__tag {
+  position: absolute;
+  top: calc(var(--u) * -9);
+  height: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 4);
+}
+
+.demo-dialog__name {
+  left: calc(var(--u) * 6);
+}
+
+.demo-dialog__tag {
+  right: calc(var(--u) * 6);
+  background: var(--c-paper);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink);
+}
+
+/* Ответы: ink на --c-paper-2 10.84:1. */
+.demo-answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 4);
+  height: 100%;
+  padding: 0 calc(var(--u) * 6);
+  background: var(--c-paper-2);
+  box-shadow: inset 0 var(--u) 0 0 var(--c-sand);
+}
+
+/* Советник: ink на --c-ai-light 11.43:1, имя --c-ai-dark 4.72:1. */
+.demo-side {
+  height: 100%;
+  padding: calc(var(--u) * 4);
+  overflow: hidden;
+}
+
+.demo-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: calc(var(--u) * 2);
+}
+
+.demo-side__name {
+  color: var(--c-ai-dark);
+}
+
+.demo-side__close:hover {
+  color: var(--c-paper);
+  background: var(--c-ai-dark);
+}

@@ -1,0 +1,19 @@
+/* Шрифты (T-06, docs/fonts.md). Файлы лежат в web/public/fonts, Vite отдаёт их от корня. */
+
+/* Ark Pixel 10px — основной текст. OFL, © TakWolf. Родная сетка 10 px. */
+@font-face {
+  font-family: 'Ark Pixel 10px';
+  src: url('/fonts/ark-pixel/ark-pixel-10px-proportional-latin.otf.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block; /* без мигания запасным шрифтом */
+}
+
+/* Press Start 2P — заголовки. OFL, RFN «Press Start 2P». Родная сетка 8 px. */
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('/fonts/press-start-2p/PressStart2P-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
