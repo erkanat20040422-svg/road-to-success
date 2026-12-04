@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка пиксельных шрифтов</title>
+<!--
+  T-06. Самостоятельная страница: открывается двойным щелчком из файловой системы.
+  Выбранные шрифты грузятся локально из ../web/public/fonts/.
+  Остальные кандидаты (для сравнения) — с CDN, нужен интернет:
+    Galmuri — npm-пакет автора (quiple/galmuri) через jsDelivr; Pixelify Sans — Google Fonts.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&display=block">
+<style>
+  /* ---- выбранные шрифты: локально ---- */
+  @font-face {
+    font-family: "Ark Pixel 10px";
+    src: url("../web/public/fonts/ark-pixel/ark-pixel-10px-proportional-latin.otf.woff2") format("woff2");
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Press Start 2P";
+    src: url("../web/public/fonts/press-start-2p/PressStart2P-Regular.ttf") format("truetype");
+    font-display: block;
+  }
+  /* ---- кандидаты для сравнения: CDN ---- */
+  @font-face {
+    font-family: "Galmuri9";
+    src: url("https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri9.woff2") format("woff2");
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Galmuri11";
+    src: url("https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11.woff2") format("woff2");
+    font-display: block;
+  }
+
+  :root {
+    --bg: #f4efe6;
+    --panel: #fffaf2;
+    --ink: #2b2420;
+    --muted: #7a6d62;
+    --line: #d9cfc1;
+    --accent: #c2562f;
+    --ok: #3f7d3a;
+    --bad: #b3261e;
+    --box: #2b2a3d;
+    --box-ink: #f4efe6;
+    --box-edge: #e8c170;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 1320px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 0; }
+  h3 { font-size: 14px; margin: 16px 0 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  p { margin: 6px 0; }
+  code { background: #ece4d7; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+  .lead { color: var(--muted); max-width: 80ch; }
+
+  .controls {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+    background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); margin: 16px 0;
+  }
+  .controls label { display: inline-flex; gap: 6px; align-items: center; }
+  .controls textarea { width: min(100%, 640px); height: 64px; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); }
+  select, button { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); }
+
+  .font {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    padding: 16px 20px 20px; margin: 0 0 24px;
+  }
+  .font header { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; }
+  .tag.main { color: var(--accent); }
+  .tag.ok { color: var(--ok); }
+  .tag.bad { color: var(--bad); }
+  .tag.wait { color: var(--muted); }
+
+  /* Пиксельный текст: размер = родной кегль × k, целые px, без сглаживания */
+  .px {
+    -webkit-font-smoothing: none;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: never;
+    text-rendering: optimizeSpeed;
+    font-kerning: none;
+    font-synthesis: none;
+    white-space: pre-wrap;
+    margin: 0;
+  }
+  .scales { overflow-x: auto; padding-bottom: 4px; }
+  .scale-row { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0; }
+  .scale-row .k { flex: 0 0 32px; color: var(--muted); font-size: 13px; padding-top: 2px; }
+
+  /* Диалоговое окно: 300 логических px; внутренний отступ 4 px, рамка 1 px — в логических единицах */
+  .dialog-wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; overflow-x: auto; }
+  .dialog {
+    background: var(--box); color: var(--box-ink);
+    outline: calc(var(--k) * 1px) solid var(--box-edge);
+    outline-offset: calc(var(--k) * -1px);
+    padding: calc(var(--k) * 4px);
+    flex: none;
+  }
+  .dialog .px { width: calc(var(--k) * 300px); overflow: hidden; }
+  .counts { font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); min-width: 220px; }
+  .counts b { color: var(--ink); }
+  .counts .warn { color: var(--bad); }
+  .note { font-size: 13px; color: var(--muted); }
+  table { border-collapse: collapse; font-size: 13px; }
+  td, th { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Проверка пиксельных шрифтов (T-06)</h1>
+  <p class="lead">
+    Каждый кандидат показан в родном кегле, умноженном на ×2, ×3 и ×4, как в игре на холсте 320×180.
+    Если буква нарисована шрифтом с засечками, значит, её нет в шрифте и браузер подставил запасной.
+    Размытые края (серые полупиксели) при целом множителе означают, что шрифт не ложится на свою сетку.
+    Таблица <code>cmap</code> и выводы — в <code>docs/fonts.md</code>.
+  </p>
+
+  <div class="controls">
+    <label>Масштаб диалогового окна
+      <select id="dlgScale"><option>2</option><option selected>3</option><option>4</option></select>
+    </label>
+    <label>Межстрочный интервал (логич. px)
+      <select id="dlgLh"><option value="native" selected>рекомендованный</option><option>10</option><option>11</option><option>12</option><option>14</option><option>16</option></select>
+    </label>
+    <label style="flex-basis:100%">Текст реплики (можно вставить свой):</label>
+    <textarea id="dlgText" spellcheck="false"></textarea>
+  </div>
+
+  <div id="fonts"></div>
+
+  <section class="font">
+    <h2>Что смотреть</h2>
+    <table>
+      <tr><th>Критерий</th><th>Как проверить на странице</th></tr>
+      <tr><td>Все буквы на месте</td><td>Строки «Алфавит» и «Трудные буквы»: нет букв с засечками, у Ё/ё две точки, у Й/й кратка, у Щ/щ и Ц/ц хвост.</td></tr>
+      <tr><td>Нет размытия на ×2/×3/×4</td><td>Приблизить экран (лупа ОС): у краёв букв нет серых промежуточных пикселей.</td></tr>
+      <tr><td>45–60 символов в строке 300 px</td><td>Блок «Диалоговое окно»: счётчик справа считает символы в каждой отрисованной строке.</td></tr>
+    </table>
+  </section>
+</main>
+
+<script>
+  // Кандидаты. native — родной кегль (px сетки), lh — рекомендованная высота строки (без наложения Й и хвостов).
+  const FONTS = [
+    { family: "Ark Pixel 10px", native: 10, lh: 12, role: "main", label: "Рекомендация: основной текст",
+      src: "локально · web/public/fonts/ark-pixel/ · OFL · TakWolf/ark-pixel-font 2026.11.10, вариант latin (с кириллицей), 76 КБ" },
+    { family: "Press Start 2P", native: 8, lh: 10, role: "main", label: "Рекомендация: заголовки",
+      src: "локально · web/public/fonts/press-start-2p/ · OFL · google/fonts ofl/pressstart2p, 118 КБ" },
+    { family: "Galmuri9", native: 10, lh: 12, role: "alt", label: "Запасной вариант",
+      src: "CDN · npm galmuri@2.40.3 (quiple/galmuri) · OFL · 430 КБ из-за корейского" },
+    { family: "Galmuri11", native: 12, lh: 16, role: "alt", label: "Кандидат",
+      src: "CDN · npm galmuri@2.40.3 (quiple/galmuri) · OFL · 505 КБ" },
+    { family: "Pixelify Sans", native: 11, lh: 14, role: "rejected", label: "Отклонён: нет О и П, нет целой сетки",
+      src: "CDN · Google Fonts · OFL · кегль 11 подобран: шаг пикселя ≈90,5 ед. из 1000" },
+  ];
+
+  const UPPER = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+  const LOWER = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+  const SAMPLES = [
+    ["Алфавит, заглавные", UPPER],
+    ["Алфавит, строчные", LOWER],
+    ["Панграмма", "Съешь же ещё этих мягких французских булок, да выпей чаю."],
+    ["Трудные буквы и знаки", "ЁЖ Й Щ Ъ ё й щ ъ № « » — – … ’ 1234567890 ?!"],
+  ];
+  const DIALOG_TEXT =
+    "Привет! Я карьерный консультант. Сопровождаю тебя на всех этапах игры: спрашивай о профессиях, навыках или о том, что делать дальше. " +
+    "Четыре станции: короткий тест интересов по типологии Холланда, выбор профессии, собеседование, где ИИ играет HR-специалиста, и личный план развития. Это займёт 15–20 минут.";
+  const FALLBACK = '"Times New Roman", Times, serif';
+
+  const root = document.getElementById("fonts");
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  function pxText(f, k, text, lh) {
+    const p = el("p", "px", text);
+    p.style.fontFamily = `"${f.family}", ${FALLBACK}`;
+    p.style.fontSize = f.native * k + "px";
+    p.style.lineHeight = (lh ?? f.lh) * k + "px";
+    return p;
+  }
+
+  for (const f of FONTS) {
+    const sec = el("section", "font");
+    const head = el("header");
+    head.append(el("h2", null, f.family));
+    head.append(el("span", "tag " + (f.role === "main" ? "main" : f.role === "rejected" ? "bad" : "wait"), f.label));
+    const status = el("span", "tag wait", "загрузка…");
+    head.append(status);
+    sec.append(head);
+    sec.append(el("p", "meta", `родной кегль ${f.native} px · строка ${f.lh} px · ${f.src}`));
+
+    for (const [title, text] of SAMPLES) {
+      sec.append(el("h3", null, title));
+      const box = el("div", "scales");
+      for (const k of [2, 3, 4]) {
+        const row = el("div", "scale-row");
+        row.append(el("span", "k", "×" + k));
+        row.append(pxText(f, k, text));
+        box.append(row);
+      }
+      sec.append(box);
+    }
+
+    sec.append(el("h3", null, "Диалоговое окно: 300 логических px, 4 строки"));
+    const wrap = el("div", "dialog-wrap");
+    const dlg = el("div", "dialog");
+    const dlgP = pxText(f, 3, DIALOG_TEXT);
+    dlg.append(dlgP);
+    const counts = el("div", "counts");
+    wrap.append(dlg, counts);
+    sec.append(wrap);
+    sec.append(el("p", "note", "Счётчик считает символы в каждой отрисованной строке, пробел в конце переноса не учитывается. Показаны первые 4 строки — столько помещается в окно."));
+    root.append(sec);
+
+    f.ui = { status, dlg, dlgP, counts };
+    document.fonts.load(`${f.native}px "${f.family}"`, "АаЁёЙйЩщЪъ").then((faces) => {
+      const ok = faces.length > 0 && document.fonts.check(`${f.native}px "${f.family}"`, "Ё");
+      status.textContent = ok ? "шрифт загружен" : "не загрузился (нет сети? см. консоль)";
+      status.className = "tag " + (ok ? "ok" : "bad");
+      layoutDialog(f);
+    }).catch(() => { status.textContent = "ошибка загрузки"; status.className = "tag bad"; });
+  }
+
+  // Разбивка отрисованного текста на строки: группируем символы по вертикали их прямоугольников.
+  function lineCounts(p) {
+    const node = p.firstChild;
+    if (!node) return [];
+    const text = node.textContent;
+    const range = document.createRange();
+    const lines = [];
+    let top = null, start = 0;
+    for (let i = 0; i < text.length; i++) {
+      range.setStart(node, i); range.setEnd(node, i + 1);
+      const r = range.getClientRects()[0];
+      if (!r) continue;
+      if (top === null) top = r.top;
+      if (r.top - top > 2) { lines.push(text.slice(start, i)); start = i; top = r.top; }
+    }
+    lines.push(text.slice(start));
+    return lines.map((s) => s.replace(/\s+$/, ""));
+  }
+
+  function layoutDialog(f) {
+    const k = Number(document.getElementById("dlgScale").value);
+    const lhSel = document.getElementById("dlgLh").value;
+    const lh = lhSel === "native" ? f.lh : Number(lhSel);
+    const { dlg, dlgP, counts } = f.ui;
+    dlg.style.setProperty("--k", k);
+    dlgP.style.fontSize = f.native * k + "px";
+    dlgP.style.lineHeight = lh * k + "px";
+    dlgP.style.height = "auto";
+    const lines = lineCounts(dlgP);
+    dlgP.style.height = lh * 4 * k + "px";
+    counts.replaceChildren();
+    counts.append(el("div", null, `×${k}, строка ${lh} px → окно 300×${lh * 4 + 8} логич. px`));
+    lines.forEach((s, i) => {
+      const d = el("div", i >= 4 ? "warn" : null);
+      d.append(`строка ${i + 1}: `);
+      d.append(el("b", null, String([...s].length)));
+      d.append(" симв." + (i >= 4 ? " (не влезает)" : ""));
+      counts.append(d);
+    });
+    const first4 = lines.slice(0, 4).map((s) => [...s].length);
+    const avg = first4.reduce((a, b) => a + b, 0) / Math.max(first4.length, 1);
+    counts.append(el("div", null, `в среднем: ${avg.toFixed(1)} симв./строку`));
+  }
+
+  const ta = document.getElementById("dlgText");
+  ta.value = DIALOG_TEXT;
+  const relayout = () => { for (const f of FONTS) { if (f.ui) { f.ui.dlgP.textContent = ta.value; layoutDialog(f); } } };
+  ta.addEventListener("input", relayout);
+  document.getElementById("dlgScale").addEventListener("change", relayout);
+  document.getElementById("dlgLh").addEventListener("change", relayout);
+  document.fonts.ready.then(relayout);
+</script>
+</body>
+</html>
