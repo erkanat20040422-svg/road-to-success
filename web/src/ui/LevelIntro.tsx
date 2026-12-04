@@ -7,9 +7,12 @@ import './LevelIntro.css';
 /** Заставка уходит сама через это время, мс. */
 export const LEVEL_INTRO_MS = 2500;
 
+/** Клавиши, которые пропускают заставку. */
+const SKIP_KEYS = new Set(['Enter', ' ', 'Escape']);
+
 export interface LevelIntroProps {
   level: LevelId;
-  /** Заставка ушла: сама по таймеру, по клику, Enter или Пробелу. Вызывается один раз. */
+  /** Заставка ушла: сама по таймеру, по клику, Enter, Пробелу или Esc. Вызывается один раз. */
   onDone: () => void;
 }
 
@@ -46,7 +49,7 @@ export function LevelIntro({ level, onDone }: LevelIntroProps) {
   }, []);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (!SKIP_KEYS.has(event.key)) return;
     event.preventDefault();
     event.stopPropagation();
     finish();

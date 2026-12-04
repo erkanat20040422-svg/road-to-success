@@ -35,6 +35,9 @@
   position: relative;
   height: calc(var(--u) * 168);
   overflow: hidden;
+  /* clip, а не только hidden: закрытая колонка советника не даёт прокрутки, и фокус или
+     scrollIntoView не сдвигают зоны (вопрос T-09). */
+  overflow: clip;
   /* Под панелью светлые поверхности: кольцо фокуса темнее, чтобы держать контраст ≥ 3:1. */
   --focus-ring: var(--c-accent-dark);
 }

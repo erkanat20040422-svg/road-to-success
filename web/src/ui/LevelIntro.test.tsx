@@ -46,6 +46,7 @@ describe('LevelIntro', () => {
     ['клик', (el: HTMLElement) => fireEvent.click(el)],
     ['Enter', (el: HTMLElement) => fireEvent.keyDown(el, { key: 'Enter' })],
     ['Пробел', (el: HTMLElement) => fireEvent.keyDown(el, { key: ' ' })],
+    ['Esc', (el: HTMLElement) => fireEvent.keyDown(el, { key: 'Escape' })],
   ])('%s — раньше времени, и таймер потом не срабатывает', (_, act0) => {
     const onDone = vi.fn();
     render(<LevelIntro level="level5" onDone={onDone} />);

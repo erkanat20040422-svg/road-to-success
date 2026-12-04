@@ -1,6 +1,6 @@
 # T-08 · Диалог и ответы: `DialogBox`, `Choices`, `QuizGrid`, `TextInput`, хоткеи
 
-**Статус:** review · **Фаза:** 2 · **MVP** · **Зависит от:** T-07 (done), T-10 (done)
+**Статус:** done · **Фаза:** 2 · **MVP** · **Зависит от:** T-07 (done), T-10 (done)
 **Область:** `web/src/ui/text/**` (новая), `web/src/ui/DialogBox*`, `web/src/ui/PagedText*`, `web/src/ui/AnswerPanel*`, `web/src/ui/Choices*`, `web/src/ui/QuizGrid*`, `web/src/ui/TextInput*`, `web/src/engine/useTypewriter*`, `web/src/engine/useHotkeys*`, `web/src/data/uiControls.ts` (новый), `web/dev/dialog.*` (новые), `web/dev/glyph-widths.*` (новый скрипт).
 **Не трогать:** `web/src/ui/GameShell*`, `TopBar*`, `Scene*`, `layout*`, `web/src/styles/**`, `web/src/data/ui.ts`, `web/src/app/**`, `web/src/state/**`, `web/src/assets/**`, `web/package.json`. Параллельно идёт T-09 (советник, карта, пауза): его файлы — `AdvisorPanel*`, `AskField*`, `RouteMap*`, `LevelResult*`, `PauseMenu*`, `LevelIntro*`, `data/uiScreens.ts`, `data/stages.ts`, `web/dev/screens.*`.
 
@@ -118,4 +118,9 @@
 
 ## Ревью
 
-—
+Слито в `main` архитектором (заказчик разрешил сливать без отдельного «ок», когда проверки зелёные). T-08 и T-09 собраны вместе: файлы не пересекаются, `make lint`, `make test` (454 теста фронта + `go test`), `make build` зелёные; обе dev-страницы открыты во встроенном браузере.
+
+- Отклонения 1–10 приняты, включая правило `useHotkeys` про Enter и Пробел на чужой кнопке.
+- Вопрос 1 — вариант (а): на тесте Холланда советник открывается окном поверх сцены и на широком экране, сетка всегда 320. Для этого `GameShell` получит проп «советник окном» — в T-12. Тексты `holland.json` из прототипа не сокращаем; прокрутка `AnswerPanel` остаётся запасным вариантом.
+- Кернинг шрифта (GPOS) выключен `font-kerning: none` в `styles/base.css` — это теперь правило проекта, записано в `docs/architecture.md`.
+- Символа ₸ в шрифте нет: в данных пишем «тенге» (записано в `docs/architecture.md`).
