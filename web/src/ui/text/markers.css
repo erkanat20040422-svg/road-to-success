@@ -1,0 +1,15 @@
+/* Пиксельные маркеры ▶ ▼ (markers.tsx). Размер в логических px. */
+.mark {
+  display: inline-block;
+  flex: none;
+}
+
+.mark--right {
+  width: calc(var(--u) * 4);
+  height: calc(var(--u) * 7);
+}
+
+.mark--down {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 4);
+}

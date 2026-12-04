@@ -1,0 +1,104 @@
+/*
+ * Варианты ответа. Размеры совпадают с константами ChoicesLayout.ts — их считает раскладка.
+ * Выделенный вариант: ink на --c-accent-light 8.45:1, рамка --c-accent-dark; обычный — ink
+ * на --c-paper 12.84:1. Недоступные (идёт печать, уже выбрали) — без ▶ и подсветки.
+ */
+
+/* --- Ряд в зоне 28 px: поля 4, между кнопками 4 --- */
+.ch--row {
+  display: flex;
+  gap: calc(var(--u) * 4);
+  align-items: center;
+  height: 100%;
+  padding: 0 calc(var(--u) * 4);
+  background: var(--c-paper-2);
+  box-shadow: inset 0 var(--u) 0 0 var(--c-sand);
+}
+
+/* Кнопка: рамка 1, отступ 2, ▶ 4, 2, текст, отступ 5, рамка 1 — ROW_BUTTON_CHROME = 15. */
+.ch__btn {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  height: calc(var(--u) * 16);
+  padding: calc(var(--u) * 2) calc(var(--u) * 6) calc(var(--u) * 2) calc(var(--u) * 3);
+  color: var(--c-ink);
+  background: var(--c-paper);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-ink),
+    inset 0 calc(var(--u) * -2) 0 0 var(--c-paper-2);
+  white-space: pre;
+  text-align: left;
+}
+
+.ch__btn[data-active] {
+  background: var(--c-accent-light);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-accent-dark),
+    inset 0 calc(var(--u) * -2) 0 0 var(--c-accent);
+}
+
+.ch__btn[data-active]:active {
+  box-shadow: inset 0 0 0 var(--u) var(--c-accent-dark);
+}
+
+/* Место под ▶ есть всегда: текст не сдвигается, когда выделение переходит. */
+.ch__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: calc(var(--u) * 4);
+  height: calc(var(--u) * 12);
+  color: var(--c-accent-dark);
+}
+
+/* --- Столбец в AnswerPanel --- */
+.ch--column {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Вариант: отступ 1, ▶ 4, 1, «1.» 9, 2, строки текста, отступ 2; сверху и снизу по 1. */
+.ch__opt {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--u) calc(var(--u) * 2) var(--u) var(--u);
+  color: var(--c-ink);
+  text-align: left;
+}
+
+.ch__opt[data-active] {
+  background: var(--c-accent-light);
+}
+
+/* Кольцо фокуса внутрь: снаружи его обрезала бы прокрутка панели. */
+.ch__opt:focus-visible {
+  outline-offset: calc(var(--u) * -1);
+}
+
+.ch__opt .ch__mark {
+  margin-right: var(--u);
+}
+
+.ch__num {
+  flex: none;
+  width: calc(var(--u) * 11);
+  white-space: pre;
+}
+
+.ch__lines {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ch__line {
+  display: block;
+  height: calc(var(--u) * 12);
+  white-space: pre;
+}
+
+.ch[data-disabled] .ch__btn,
+.ch[data-disabled] .ch__opt {
+  cursor: default;
+}

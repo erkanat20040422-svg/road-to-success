@@ -1,0 +1,34 @@
+/*
+ * DialogBox: зона 44 = рамка 2 + отступ 2 + 3 строки по 12 + отступ 2 + рамка 2.
+ * Текст по бокам с 10 px: ширина строки 300 при зоне 320 и 204 при 224.
+ */
+.dlg {
+  position: relative;
+  height: 100%;
+}
+
+/* Текст занимает всё окно: клик в любом месте рамки печатает и листает. */
+.dlg > .pt {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  padding: calc(var(--u) * 4) calc(var(--u) * 10);
+}
+
+/* Плашка с именем заходит на верхнюю рамку и не задевает первую строку. */
+.dlg__name {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--u) * -9);
+  left: calc(var(--u) * 6);
+  height: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 4);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ▼ в правом нижнем углу, внутри правого поля: строки текста кончаются левее. */
+.dlg .pt__next {
+  right: calc(var(--u) * 2);
+  bottom: calc(var(--u) * 3);
+}
