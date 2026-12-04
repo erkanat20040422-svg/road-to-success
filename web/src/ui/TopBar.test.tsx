@@ -63,4 +63,24 @@ describe('TopBar', () => {
       'false',
     );
   });
+
+  it('без onHelp кнопки «?» нет, остальные кнопки на месте', () => {
+    renderBar();
+    expect(screen.queryByRole('button', { name: ui.topBar.help })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+  });
+
+  it('с onHelp кнопка «?» справа, после паузы и звука, вызывает колбэк', () => {
+    const onHelp = vi.fn();
+    renderBar({ onHelp });
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      ui.topBar.pause,
+      ui.topBar.sound,
+      ui.topBar.help,
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: ui.topBar.help }));
+    expect(onHelp).toHaveBeenCalledTimes(1);
+  });
 });

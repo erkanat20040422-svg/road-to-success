@@ -1,5 +1,5 @@
 import { ui } from '@/data/ui';
-import { PauseIcon, SoundIcon, StarIcon } from './TopBarIcons';
+import { HelpIcon, PauseIcon, SoundIcon, StarIcon } from './TopBarIcons';
 import './TopBar.css';
 
 export const MAX_STARS = 3;
@@ -14,10 +14,20 @@ export interface TopBarProps {
   soundOn: boolean;
   onPause: () => void;
   onToggleSound: () => void;
+  /** Кнопка «?» в правом углу: позвать ИИ-советника. Не передано — кнопки нет. */
+  onHelp?: () => void;
 }
 
-/** Верхняя панель 320×12: название слева, звёзды и кнопки «пауза», «звук» справа. */
-export function TopBar({ title, level, stars, soundOn, onPause, onToggleSound }: TopBarProps) {
+/** Верхняя панель 320×12: название слева, звёзды и кнопки «пауза», «звук», «?» справа. */
+export function TopBar({
+  title,
+  level,
+  stars,
+  soundOn,
+  onPause,
+  onToggleSound,
+  onHelp,
+}: TopBarProps) {
   const heading = level
     ? `${ui.topBar.level(level.current, level.total)}${ui.topBar.separator}${title}`
     : title;
@@ -53,6 +63,17 @@ export function TopBar({ title, level, stars, soundOn, onPause, onToggleSound }:
         >
           <SoundIcon on={soundOn} />
         </button>
+        {onHelp && (
+          <button
+            type="button"
+            className="icon-btn topbar__btn"
+            aria-label={ui.topBar.help}
+            title={ui.topBar.help}
+            onClick={onHelp}
+          >
+            <HelpIcon />
+          </button>
+        )}
       </span>
     </header>
   );

@@ -1,0 +1,106 @@
+/*
+ * Итог уровня (T-09) в слоте сцены 320×96 или 224×96: карточка .frame по центру.
+ * Большие звёзды 22×22 (шаблон 11×11 ×2), заработанные появляются по одной.
+ */
+.result {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--c-ink-soft);
+}
+
+/* Ширина чётная и постоянная: карточка встаёт в 320 и 224 на целый px (отступы 60 и 12). */
+.result__card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+  width: calc(var(--u) * 200);
+  padding: calc(var(--u) * 6) calc(var(--u) * 10);
+}
+
+.result__title {
+  font: inherit;
+  white-space: nowrap;
+}
+
+/* Центр по целому логическому px: при нечётной ширине текста -50% дало бы полпикселя (размытые буквы при k = 3). */
+.result__title,
+.result__stars,
+.result__best {
+  width: max-content;
+  margin-left: 50%;
+  translate: -50%;
+}
+
+@supports (translate: round(down, -50%, 1px)) {
+  .result__title,
+  .result__stars,
+  .result__best {
+    translate: round(down, -50%, var(--u));
+  }
+}
+
+.result__stars {
+  display: flex;
+  gap: calc(var(--u) * 6);
+}
+
+.result__star {
+  display: block;
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 22);
+  /* Пустая — контур цвета бумаги потемнее; заработанная — --c-star с тёмной обводкой. */
+  color: var(--c-paper-2);
+  filter: drop-shadow(0 var(--u) 0 var(--c-sand));
+}
+
+.result__star--on {
+  color: var(--c-star);
+  filter: drop-shadow(0 var(--u) 0 var(--c-wood));
+}
+
+.result__star svg,
+.result__best-stars svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* По одной: каждая следующая на 400 мс позже; падает сверху ступеньками по 2 логических px. */
+.result[data-motion='on'] .result__star--on {
+  animation: result-star 300ms steps(3, end) both;
+  animation-delay: calc(200ms + var(--i) * 400ms);
+}
+
+@keyframes result-star {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * -6));
+  }
+}
+
+.result__best {
+  display: flex;
+  align-items: center;
+  color: var(--c-ink-soft);
+}
+
+.result__best-stars {
+  display: inline-flex;
+  gap: var(--u);
+  margin-left: calc(var(--u) * 3);
+  vertical-align: middle;
+  color: var(--c-wood);
+}
+
+.result__best-stars svg {
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result[data-motion='on'] .result__star--on {
+    animation: none;
+  }
+}

@@ -1,0 +1,121 @@
+/*
+ * Окно ИИ-советника (T-09). Заполняет контейнер GameShell: колонку 96×168 или окно 192×120.
+ * Рамка и фон — .frame--ai; текст --c-ink на --c-ai-light 11.43:1, подпись --c-ai-dark 4.72:1.
+ * Высота тела — остаток сетки; PagedText (T-08) считает по ней число строк по 12 px.
+ */
+.advisor {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--u) * 4);
+  gap: calc(var(--u) * 2) calc(var(--u) * 4);
+  color: var(--c-ink);
+}
+
+/* Колонка 96×168: аватар и крестик, под ними подпись, тело, поле, «Понятно». */
+.advisor[data-mode='column'] {
+  grid-template-columns: calc(var(--u) * 32) 1fr calc(var(--u) * 10);
+  grid-template-rows:
+    calc(var(--u) * 32) calc(var(--u) * 12) minmax(0, 1fr)
+    calc(var(--u) * 16);
+  grid-template-areas:
+    'avatar . close'
+    'name name name'
+    'body body body'
+    'ok ok ok';
+}
+
+.advisor[data-mode='column'][data-ask='true'] {
+  grid-template-rows:
+    calc(var(--u) * 32) calc(var(--u) * 12) minmax(0, 1fr)
+    calc(var(--u) * 16) calc(var(--u) * 16);
+  grid-template-areas:
+    'avatar . close'
+    'name name name'
+    'body body body'
+    'ask ask ask'
+    'ok ok ok';
+}
+
+/* Окно 192×120: аватар слева, справа подпись и тело; внизу поле и «Понятно» в одну строку. */
+.advisor[data-mode='modal'] {
+  grid-template-columns: calc(var(--u) * 32) minmax(0, 1fr) auto;
+  grid-template-rows: calc(var(--u) * 12) minmax(0, 1fr) calc(var(--u) * 16);
+  grid-template-areas:
+    'avatar name close'
+    'avatar body body'
+    'ask ask ok';
+}
+
+.advisor__avatar {
+  grid-area: avatar;
+}
+
+.advisor__name {
+  grid-area: name;
+  align-self: start;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--c-ai-dark);
+}
+
+.advisor__close {
+  grid-area: close;
+  justify-self: end;
+  align-self: start;
+}
+
+.advisor__close:hover {
+  color: var(--c-white);
+  background: var(--c-ai-dark);
+}
+
+.advisor__body {
+  grid-area: body;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.advisor__ask {
+  grid-area: ask;
+  min-width: 0;
+}
+
+.advisor__ok {
+  grid-area: ok;
+  justify-self: end;
+}
+
+/* «Думает»: три пиксельные точки 3×3, проявляются по одной (обрезка ступеньками по 5 px). */
+.advisor__dots {
+  display: inline-flex;
+  gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 5) 0 0 calc(var(--u) * 1);
+}
+
+.advisor__dots > span {
+  display: block;
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 3);
+  background: var(--c-ai-dark);
+}
+
+.advisor__thinking[data-motion='on'] .advisor__dots {
+  animation: advisor-dots 1.2s steps(4, jump-none) infinite;
+}
+
+@keyframes advisor-dots {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advisor__thinking[data-motion='on'] .advisor__dots {
+    animation: none;
+  }
+}

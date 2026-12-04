@@ -1,7 +1,7 @@
 // Пиксельные иконки TopBar: строки-шаблоны, «#» — закрашенный пиксель.
 // Рисуются в SVG с shape-rendering: crispEdges, цвет — currentColor.
 
-type Pattern = readonly string[];
+export type Pattern = readonly string[];
 
 const PAUSE: Pattern = [
   '........',
@@ -33,6 +33,17 @@ const SOUND_OFF: Pattern = [
   '####..#.',
   '..##.#.#',
   '...#....',
+  '........',
+];
+
+const HELP: Pattern = [
+  '..####..',
+  '.##..##.',
+  '.....##.',
+  '....##..',
+  '...##...',
+  '........',
+  '...##...',
   '........',
 ];
 
@@ -73,7 +84,8 @@ function runs(pattern: Pattern): { x: number; y: number; w: number }[] {
   return out;
 }
 
-function PixelIcon({ pattern, className }: { pattern: Pattern; className?: string }) {
+/** Пиксельная иконка из шаблона; экспорт — для иконок окон T-09 (советник, карта, итог). */
+export function PixelIcon({ pattern, className }: { pattern: Pattern; className?: string }) {
   const height = pattern.length;
   const width = pattern[0]?.length ?? 0;
   return (
@@ -97,6 +109,10 @@ export function PauseIcon() {
 
 export function SoundIcon({ on }: { on: boolean }) {
   return <PixelIcon pattern={on ? SOUND_ON : SOUND_OFF} />;
+}
+
+export function HelpIcon() {
+  return <PixelIcon pattern={HELP} />;
 }
 
 export function StarIcon({ filled }: { filled: boolean }) {

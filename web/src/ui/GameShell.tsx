@@ -28,6 +28,12 @@ export interface GameShellProps {
   onSideClose?: () => void;
   /** Доступное имя колонки и окна советника. */
   sideLabel?: string;
+  /**
+   * Окно поверх всего экрана 320×180 (пауза, заставка уровня). Пока передано, остальное недоступно
+   * (inert), фокус внутри окна; после закрытия возвращается туда, где был. Свою роль dialog
+   * и начальный фокус окно ставит само (в useEffect); если не поставило — фокус на первый элемент.
+   */
+  overlay?: ReactNode;
 }
 
 type SideMode = 'closed' | 'column' | 'modal';
@@ -38,6 +44,31 @@ const FOCUSABLE =
 
 function focusablesIn(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
+}
+
+function activeElement(): HTMLElement | null {
+  return document.activeElement instanceof HTMLElement ? document.activeElement : null;
+}
+
+/** Tab и Shift+Tab по кругу внутри root. */
+function trapTab(event: KeyboardEvent<HTMLElement>, root: HTMLElement | null) {
+  if (event.key !== 'Tab' || event.defaultPrevented || !root) return;
+  const items = focusablesIn(root);
+  const first = items[0];
+  const last = items.at(-1);
+  if (!first || !last) {
+    event.preventDefault();
+    return;
+  }
+  const active = document.activeElement;
+  const outside = !items.some((el) => el === active);
+  if (event.shiftKey && (active === first || outside)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || outside)) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function readViewport(): ScreenLayout {
@@ -82,6 +113,7 @@ export function GameShell({
   sideOpen = false,
   onSideClose,
   sideLabel,
+  overlay,
 }: GameShellProps) {
   const layout = useScreenLayout();
   const { k, narrow } = layout;
@@ -93,6 +125,11 @@ export function GameShell({
   const mainRef = useRef<HTMLElement>(null);
   const columnRef = useRef<HTMLElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const hasOverlay = overlay !== undefined && overlay !== null && overlay !== false;
+  /** Куда вернуть фокус, когда закроется окно советника или overlay. */
+  const modalReturn = useRef<HTMLElement | null>(null);
+  const overlayReturn = useRef<HTMLElement | null>(null);
 
   const context = useMemo<LayoutState>(() => ({ k, narrow, sideOpen: open }), [k, narrow, open]);
 
@@ -104,26 +141,51 @@ export function GameShell({
     };
   }, [k]);
 
-  // Закрытая колонка остаётся в DOM ради анимации, но не получает фокус.
+  // Что недоступно, считается из режима целиком: окно советника и overlay не спорят за inert.
+  // Эффект объявлен раньше эффектов фокуса: к возврату фокуса фон уже доступен.
   useEffect(() => {
-    if (columnRef.current) columnRef.current.inert = mode !== 'column';
-  }, [mode]);
-
-  // Окно поверх: фон недоступен, фокус внутрь; после закрытия фокус возвращается назад.
-  useEffect(() => {
-    if (mode !== 'modal') return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const background = [topRef.current, mainRef.current];
-    for (const el of background) if (el) el.inert = true;
-
-    const dialogEl = modalRef.current;
-    if (dialogEl) (focusablesIn(dialogEl)[0] ?? dialogEl).focus();
-
-    return () => {
-      for (const el of background) if (el) el.inert = false;
-      if (previous?.isConnected) previous.focus();
+    const set = (el: HTMLElement | null, inert: boolean) => {
+      if (el) el.inert = inert;
     };
+    set(topRef.current, hasOverlay || mode === 'modal');
+    set(mainRef.current, hasOverlay || mode === 'modal');
+    // Закрытая колонка остаётся в DOM ради анимации, но не получает фокус.
+    set(columnRef.current, hasOverlay || mode !== 'column');
+    set(modalRef.current, hasOverlay);
+  }, [mode, hasOverlay]);
+
+  // Окно советника поверх: фокус внутрь; после закрытия фокус возвращается назад.
+  useEffect(() => {
+    if (mode === 'modal') {
+      modalReturn.current = activeElement();
+      const dialogEl = modalRef.current;
+      if (dialogEl && !hasOverlay) (focusablesIn(dialogEl)[0] ?? dialogEl).focus();
+      return;
+    }
+    const previous = modalReturn.current;
+    modalReturn.current = null;
+    if (previous?.isConnected) previous.focus();
+    // hasOverlay читается только при открытии окна: overlay сам вернёт фокус, когда закроется.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
+
+  // overlay: запомнить фокус до того, как окно поставит свой (его useEffect идёт раньше нашего).
+  useLayoutEffect(() => {
+    if (!hasOverlay) return;
+    const active = activeElement();
+    overlayReturn.current = active && !overlayRef.current?.contains(active) ? active : null;
+  }, [hasOverlay]);
+
+  useEffect(() => {
+    if (hasOverlay) {
+      const el = overlayRef.current;
+      if (el && !el.contains(document.activeElement)) (focusablesIn(el)[0] ?? el).focus();
+      return;
+    }
+    const previous = overlayReturn.current;
+    overlayReturn.current = null;
+    if (previous?.isConnected) previous.focus();
+  }, [hasOverlay]);
 
   const onModalKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
@@ -131,22 +193,11 @@ export function GameShell({
       onSideClose?.();
       return;
     }
-    if (event.key !== 'Tab' || !modalRef.current) return;
-    const items = focusablesIn(modalRef.current);
-    const first = items[0];
-    const last = items.at(-1);
-    if (!first || !last) {
-      event.preventDefault();
-      return;
-    }
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === modalRef.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    trapTab(event, modalRef.current);
+  };
+
+  const onOverlayKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    trapTab(event, overlayRef.current);
   };
 
   const rootStyle = { '--u': `${String(k)}px` } as CSSProperties;
@@ -160,6 +211,7 @@ export function GameShell({
         data-side={mode}
         data-narrow={narrow}
         data-fractional={layout.fractional}
+        data-overlay={hasOverlay}
       >
         <div className="gs-screen" style={screenStyle}>
           <div className="gs-top" ref={topRef}>
@@ -197,6 +249,11 @@ export function GameShell({
                 {side}
               </div>
             </>
+          )}
+          {hasOverlay && (
+            <div className="gs-overlay" ref={overlayRef} tabIndex={-1} onKeyDown={onOverlayKeyDown}>
+              {overlay}
+            </div>
           )}
         </div>
       </div>

@@ -117,6 +117,21 @@
   outline: none;
 }
 
+/* Окно поверх всего экрана 320×180 (пауза, заставка): внутри экрана, а не на всё окно браузера. */
+.gs-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c-ink) 70%, transparent);
+  --focus-ring: var(--c-accent-dark);
+}
+
+.gs-overlay:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gs-main,
   .gs-side,
