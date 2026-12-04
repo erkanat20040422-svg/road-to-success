@@ -1,0 +1,62 @@
+# T-17 · Клиент ИИ: сетевой `AiPort`, запросы по типам, фолбэки, подсказки этапов, `holland.ts`
+
+**Статус:** todo · **Фаза:** 4 · **MVP** · **Зависит от:** T-16 (done), T-11 (done)
+**Область:** `web/src/ai/**` (кроме `port.ts`: это контракт архитектора, его не менять, только импортировать), `web/src/logic/fallbacks.ts`, `web/src/logic/holland.ts` (+ тесты), `web/src/data/fallbacks.ts`, `web/src/data/hints.ts` (новые), `web/dev/ai.*` (новые).
+**Не трогать:** `web/src/engine/**`, `web/src/app/**`, `web/src/stages/**` (параллельно T-12 — движок), `web/src/audio/**` (T-27), `web/src/data/clusters/**` (T-23), `web/src/state/**` (только импорт), `server/**`, `shared/**`, `web/package.json`.
+
+## Цель
+
+Всё, что нужно игре, чтобы говорить с ИИ и спокойно жить без него. Сетевая реализация `AiPort` из `web/src/ai/port.ts` ходит в `POST /api/ask`, любой сбой превращает в заготовку. Для каждого типа запроса — функция, которая собирает `data` строго по `docs/api.md`. Фолбэки и подсказки этапов перенесены из прототипа. Движок (T-12) пишется параллельно и зовёт ИИ только через `AiPort`, поэтому контракт в `port.ts` менять нельзя. Если он неудобен — вопрос в тикет.
+
+Прочитай: `CLAUDE.md`; `docs/api.md` целиком (контракт сервера); `docs/prompts.md` целиком (фолбэки, `HINTS`, «Подсчёт слов», «Баллы и код Холланда»); `web/src/ai/port.ts`; `docs/architecture.md` — «Принятые решения» (фолбэк `profile_note`, лимиты, `X-Session-Id`), «Ответы на вопросы фазы 0» (п. 2 и 4); `web/src/state/session.ts` (`getSessionId`); `shared/holland.json`, `shared/professions.json`.
+
+## Сделать
+
+1. **Сетевой порт** `createHttpAiPort(options?)` → `AiPort`.
+   - **Запрос:** `POST /api/ask`, тело `{ type, data }`, `Content-Type: application/json`, заголовок `X-Session-Id` из `getSessionId()`.
+   - **Таймаут 25 с** через `AbortController`, вместе с внешним `signal`. Внешняя отмена — `AbortError`, как в контракте. Свой таймаут — фолбэк.
+   - **Любой сбой — фолбэк, промис не отклоняется:** не-200 (400, 413, 415, 429, 502, 503, 504), сеть, не JSON, нет поля `text` или `json`, пустой текст, `parse` вернул `null`.
+   - **В консоль** — только тип запроса и код ошибки, без текста игрока и ответа модели (приватность, `CLAUDE.md`).
+   - Опции для тестов: свой `fetch`, таймаут, источник `sessionId`.
+2. **Запросы по типам** (`ai/requests.ts`): для каждого из 11 типов функция, которая собирает `AiTextRequest` / `AiJsonRequest` по `docs/api.md`.
+   - **Поля:** `professionId`, ключи Холланда `R…C`, `stage` у `advisor_chat`, `step` у `hint` из списка `interview | pitch | why | goal`.
+   - **Лимиты обрезаются на клиенте до отправки:** текст игрока 1500, блок 300 и не больше 8 блоков, история `advisor_chat` — 6 последних реплик по 500. `info_interview` — ровно 3 вопроса, `letter_feedback` — 5 слотов (`docs/api.md`).
+   - **Фолбэк:** у типов, чей фолбэк пишет уровень (`letter_feedback`, `info_interview`, `resume_review`, `pitch_feedback`), функция принимает его параметром. У остальных он по умолчанию из п. 3.
+   - **`parse`** для `interview_eval` и `career_plan` проверяет ту же форму, что сервер (`docs/api.md`). `interview_eval` превращается в `InterviewEval` из `state/types.ts` с `src: 'ai'`, фолбэк — `heurEval` с `src: 'rules'`.
+3. **Фолбэки** — логика в `logic/fallbacks.ts`, тексты в `data/fallbacks.ts`, символ в символ как в `docs/prompts.md`:
+   - `profile_note` — длинный текст прототипа для любого сбоя (решение в `docs/architecture.md`);
+   - `why_feedback` — заготовка с подстановками профессии;
+   - `hr_reaction` — 3 заготовки по правилу из `docs/prompts.md`;
+   - `hint` — заготовка;
+   - `interview_eval` — `heurEval`;
+   - `career_plan` — `fallbackPlan`;
+   - `advisor_chat` — заготовка + подсказка этапа.
+
+   Подсчёт слов — функция `words` из `docs/prompts.md`; если в `web/src/ui/text/` (T-08) уже есть `words()`, импортируй её, а не пиши вторую. Тесты на каждое правило `heurEval` и `hr_reaction`.
+4. **`logic/holland.ts`** (переезжает сюда из T-14, нужен фолбэку `profile_note` и запросам): `counts(answers)`, `code(answers)` (две буквы, порядок как в прототипе при равенстве), `matches(answers, professions)` (процент совпадения и сортировка как в прототипе). Тесты на равенства и крайние случаи.
+5. **Подсказки этапов** `data/hints.ts`: `HINTS` прототипа, привязанные к `StageId`. Прототип: `intro` → `start`, `quiz` и `profile` → `self`, `prof` → `profession`, `iv` → `level5`, `plan` → `plan`, `result` → `final`. Для `level1`…`level4` допиши по одной подсказке в том же стиле: на «ты», 1–2 предложения, без готовых ответов; тема уровня — в `docs/spec.md`. Это подсказка «?», когда у шага нет своей.
+6. **Dev-страница** `web/dev/ai.html`: форма «тип → пример `data` → отправить» через сетевой порт, ответ и `source` (`ai` или `fallback`). При `make dev` без ключа сервер отвечает 503, страница показывает фолбэк. Если заказчик сам положил ключ в `.env`, проверь каждый тип с настоящей моделью и опиши. Иначе отметь «не проверено с реальной моделью». Ключ не печатать.
+
+## Не делать
+
+Подключение порта в `App` (сделает архитектор одной строкой при слиянии с T-12), индикатор «думает» (T-12 и `AdvisorPanel`), экраны этапов и уровней, фолбэки уровней 1–4 (их тексты пишут T-18…T-22), правку сервера и `docs/api.md`. Расхождение клиента с `docs/api.md` — вопрос в тикет.
+
+## Критерии приёмки
+
+- [ ] `make lint`, `make test` зелёные; без `any`.
+- [ ] Тесты сетевого порта с подменённым `fetch`: 200 text и json, каждый код ошибки → фолбэк и `source: 'fallback'`, таймаут 25 с на fake timers, внешняя отмена → `AbortError`, кривой JSON, `parse` → `null`, заголовок `X-Session-Id`, в консоли нет текста игрока.
+- [ ] Тесты запросов: для каждого из 11 типов `data` совпадает с примером из `docs/api.md`; обрезка лимитов; ровно 3 вопроса у `info_interview`.
+- [ ] Тесты фолбэков (`heurEval`, `hr_reaction`, `fallbackPlan`, `profile_note`, `why_feedback`) и `holland.ts`; тексты совпадают с `docs/prompts.md`.
+- [ ] `/dev/ai.html` проверена во встроенном браузере с `make dev`: без ключа все типы дают фолбэк. С ключом — только если заказчик сам положил его в `.env`.
+
+## Правило про браузер
+
+Проверяй страницу только во встроенном браузере (preview, `mcp__Claude_Browser__*`). Не запускай Firefox, Chrome или Safari на компьютере пользователя, в том числе headless.
+
+## Вопросы
+
+—
+
+## Ревью
+
+—
