@@ -1,0 +1,209 @@
+# Архитектура (фаза 0, черновик на утверждение)
+
+Источник требований — `docs/spec.md`. Логика и тексты переносятся из `reference/prototype.html`.
+Здесь: как устроен экран, схема данных, компоненты, ИИ-запросы, звёзды и решения, принятые по ходу.
+
+## Принятые решения
+
+| Решение | Почему |
+| --- | --- |
+| Деплой на Railway (`railway.toml`, сборка по Dockerfile, healthcheck `/healthz`, порт из `$PORT`) | Выбор заказчика вместо Render |
+| `AI_PROVIDER=openai` по умолчанию, anthropic тоже реализован за общим интерфейсом | Есть ключ OpenAI; стек из задания не меняем |
+| Состояние: `useReducer` + Context, один `Progress` | Чистый редьюсер легко тестировать, нет лишней зависимости |
+| Звёзды считаются только правилами на клиенте; исключение — уровень 5 (средняя оценка HR, как в ТЗ), там при сбое ИИ работает `heurEval` | Результат воспроизводим, одинаков с ИИ и без |
+| Пройденный уровень всегда даёт 1–3★; 0★ значит «ещё не пройден» | В ТЗ «от 1 до 3», в задании «0–3» — так совпадают оба |
+| Клиент шлёт `professionId`, а не описание профессии; данные профессий — один файл `shared/professions.json`, Vite импортирует, Go встраивает копию (копирует Makefile/Dockerfile) | Клиент не может подсунуть произвольный текст в промпт, данные не дублируются руками |
+| Уровень 3 без запросов к ИИ: признаки мошенничества — заготовленный текст | В ТЗ ИИ нужен там, где ответ «живой»; здесь объяснение одинаково для всех |
+
+## Экран и масштабирование
+
+- Весь экран игры — логический прямоугольник **320×180**. `GameShell` подбирает целый множитель `k` (×2, ×3, ×4, …) под окно, остаток — letterbox. Все размеры в CSS задаются в логических единицах через `calc(var(--u) * N)`, где `--u = k px`. Так интерфейс и сцена масштабируются вместе и остаются чёткими.
+- Ниже 640 px по ширине (телефон) — дробный масштаб, текст остаётся читаемым, пиксели чуть мягче. Телефон в ТЗ «желателен, но не обязателен».
+- Раскладка по вертикали (в логических px, уточнится в фазе 2): `TopBar` 12 · `Scene` ~100 · `DialogBox` ~40 · зона ответа ~28.
+- Сцена — фон 320×100 и спрайты; фон и спрайты рисуются `<img>`/`<div>` с `image-rendering: pixelated`, не canvas — проще подменять картинки и проще доступность.
+- Строка ввода для длинных ответов (до 1500 символов) при фокусе разворачивается вверх на место диалогового окна, вопрос остаётся видимым в плашке над полем.
+- Советник открыт: правая колонка 96 логических px (30%), сцена, диалог и ответы ужимаются до 224 px. Позиции героя и собеседника заданы долями ширины, поэтому они остаются в кадре. Окно уже 900 CSS px — советник модальным окном поверх.
+
+## Структура игры
+
+```
+Старт → Познай себя → Профессия → Ур.1 → Ур.2 → Ур.3 → Ур.4 → Ур.5 → План → Финал
+```
+
+Карта маршрута — 9 станций (без «Старта»). `TopBar` в мини-играх показывает «Уровень N из 5 · Название» и звёзды уровня, на остальных этапах — название этапа.
+
+## Схема данных (TS)
+
+```ts
+// ── общие ──
+type RiasecKey = 'R' | 'I' | 'A' | 'S' | 'E' | 'C';
+type Cluster = RiasecKey;                 // кластер профессии = первая буква её кода
+type AssetId = string;                    // ключ в реестре ассетов: src/assets/registry.ts
+type SpeakerId = 'hero' | 'advisor' | 'secretary' | 'hr' | 'specialist' | 'narrator' | string;
+type Mood = 'normal' | 'hint' | 'approve'; // эмоции советника
+type Tpl = string;                        // текст с подстановками: {profession}, {company}, {hero}
+
+interface Profession {                    // shared/professions.json, перенос P из прототипа
+  id: string; name: string; code: [RiasecKey, RiasecKey];
+  duty: string; skills: string[]; edu: string; where: string; grow: string;
+  interviewQuestion: string;              // iq из прототипа
+}
+
+// ── этапы и уровни ──
+type StageId = 'start' | 'self' | 'profession' | 'level1' | 'level2' | 'level3' | 'level4' | 'level5' | 'plan' | 'final';
+
+interface LevelDef {
+  id: 'level1' | 'level2' | 'level3' | 'level4' | 'level5';
+  order: 1 | 2 | 3 | 4 | 5;
+  title: string;                          // «Первый контакт»
+  topic: string;                          // «Деловой контакт с работодателем»
+  intro: AdvisorLine[];                   // советник в начале уровня
+  parts: LevelPart[];                     // 1–3 части, каждая со своей сценой
+  stars: StarRule;
+  result: { advisor: Record<1 | 2 | 3, string> };
+}
+
+interface LevelPart {
+  id: string;
+  scene: SceneDef;
+  steps: Step[];
+}
+
+interface SceneDef { bg: AssetId; actors: { who: SpeakerId; sprite: AssetId; x: number /* 0..1 */ }[] }
+interface AdvisorLine { text: Tpl; mood?: Mood }
+
+type Step =
+  | { kind: 'line'; speaker: SpeakerId; text: Tpl }
+  | { kind: 'choice'; id: string; speaker?: SpeakerId; prompt: Tpl;
+      options: ChoiceOption[] }                            // 2–4 варианта
+  | { kind: 'input'; id: string; prompt: Tpl; minWords: number; maxChars: number;
+      timerSec?: number;                                   // питч: 60
+      ai?: AiType; fallback: FallbackId }
+  | { kind: 'mechanic'; id: string; prompt: Tpl; mechanic: Mechanic }
+  | { kind: 'ai'; type: AiType; fallback: FallbackId };     // ответ ИИ после механики
+
+interface ChoiceOption {
+  text: Tpl;
+  correct: boolean;
+  reply?: Tpl;                            // реплика собеседника на этот вариант
+  advisor?: AdvisorLine;                  // объяснение при ошибке
+}
+
+// ── механики ──
+type Mechanic =
+  | { type: 'letter'; slots: LetterSlot[] }                               // ур.1
+  | { type: 'contacts'; nodes: ContactNode[]; edges: [string, string][];
+      bestLength: number }                                                // ур.2
+  | { type: 'pickN'; n: number; options: PickOption[] }                   // ур.2 (3 из 8), ур.5 (3 из 6)
+  | { type: 'sort'; piles: [string, string, string]; cards: SortCard[] }  // ур.3
+  | { type: 'fair'; timePoints: number; stands: FairStand[] }             // ур.3
+  | { type: 'match'; items: { who: string; text: Tpl }[];
+      answers: string[]; correct: number[] }                              // ур.4: персонаж → вид резюме
+  | { type: 'resume'; blocks: ResumeBlock[]; maxBlocks: number }          // ур.4, drag + ↑ ↓ ✕
+  | { type: 'interview'; questions: Tpl[] };                              // ур.5, вопросы из ivQs
+
+interface LetterSlot { name: string /* «Тема» */; options: ChoiceOption[] }
+interface ContactNode { id: string; name: Tpl; role: Tpl; sprite: AssetId; isTarget?: boolean;
+                        hint?: Tpl /* что о нём известно */ }
+interface PickOption { text: Tpl; good: boolean; feedback: Tpl }
+interface SortCard { source: 'site' | 'paper' | 'telegram'; title: Tpl; body: Tpl;
+                     pile: 0 | 1 | 2; weight?: number /* подозрительные ×2 */; why: Tpl }
+interface FairStand { name: Tpl; cost: number; relevant: boolean; questions: PickOption[] }
+interface ResumeBlock { id: string; text: Tpl; keep: boolean; order?: number; why?: Tpl }
+
+// ── контент под профессию ──
+// Общее для всех: тексты уровней с подстановками {profession}, навыки/образование из Profession.
+// Пишется по кластерам (6 шт., по первой букве кода):
+interface ClusterContent {
+  contactBridge: string;                  // через кого из знакомых короче всего дойти до специалиста
+  fairStands: FairStand[];                // ур.3
+  portfolio: PickOption[];                // ур.5, 6 работ, 3 удачные
+}
+
+// ── звёзды ──
+type StarRule =
+  | { kind: 'ratio'; thresholds: [number, number] }      // доля очков: ≥t1 → 2★, ≥t2 → 3★, иначе 1★
+  | { kind: 'hrAverage'; thresholds: [number, number] }; // средняя оценка HR 1..5
+
+// ── прогресс: единственный источник правды, localStorage ──
+interface Progress {
+  version: 1;
+  consent: boolean;
+  hero: { look: 0 | 1 | 2 | 3 };
+  stage: StageId;
+  holland: { answers: RiasecKey[] };
+  professionId?: string;
+  why?: { text: string; feedback?: string };
+  levels: Partial<Record<LevelDef['id'], LevelState>>;
+  plan?: { goal: string; skills: string[]; result?: CareerPlan };
+  feedback: { rating: 0 | 1 | 2 | 3 | 4 | 5; text: string };
+  settings: { sound: boolean };
+}
+interface LevelState { stars: 0 | 1 | 2 | 3; score: number; max: number; done: boolean;
+                       answers: Record<string, unknown> /* по id шага */ }
+interface CareerPlan { steps: { period: string; title: string; actions: string[] }[];
+                       risks: string[]; first_step: string }
+interface InterviewEval { scores: Record<string, number>; strengths: string[];
+                          improve: string[]; verdict: string; src: 'ai' | 'rules' }
+```
+
+Добавить уровень = новый `LevelDef` в `src/data/levels/` (+ при необходимости новый `Mechanic`).
+Все реплики — только в `src/data/**`, компоненты текстов не содержат (кроме подписей кнопок из `src/data/ui.ts`).
+
+## Звёзды по уровням (значения по умолчанию)
+
+| Уровень | Очки | Правило |
+| --- | --- | --- |
+| 1 | 4 шага звонка + 5 блоков письма (верный = 1) | ratio [0.6, 0.85] |
+| 2 | цепочка: оптимальная 3, +1 шаг 2, длиннее 1; вопросы: удачный = 1 (макс. 3) → из 6 | ratio [0.6, 0.85] |
+| 3 | карточки: верно = 1, подозрительная верно = 2; ярмарка: релевантный стенд/вопрос = 1 | ratio [0.6, 0.85] |
+| 4 | 3 вида резюме + блоки (нужный на месте, лишний выброшен) | ratio [0.6, 0.85] |
+| 5 | средняя оценка HR (ИИ или `heurEval`) | hrAverage [3.2, 4.2] |
+
+## Компоненты
+
+Каркас: `GameShell`, `TopBar`, `Scene`, `DialogBox`, `Choices`, `TextInput`, `AdvisorPanel` (+ кнопка «?»), `RouteMap`, `LevelResult`, `PauseMenu` (продолжить · звук · карта · начать заново).
+
+Движок: `StageRouter` (по `Progress.stage`), `LevelRunner` (части → шаги), `StepView` (по `step.kind`), `useAsk(type, data, fallback)` (таймаут 25 с, фолбэк, индикатор ИИ), `useTypewriter`, `useHotkeys`, `tpl()` (подстановки).
+
+Этапы: `StartScreen` (`HeroPicker` + `ConsentScreen`), `HollandQuiz` (`QuizGrid` 2×3), `ProfileView`, `ProfessionBoard`, `PlanBuilder`, `CareerPassport`, `FeedbackForm`.
+
+Механики: `LetterBuilder`, `ContactGraph`, `PickN`, `CardSort`, `JobFair`, `MatchPairs`, `ResumeBuilder`, `PitchTimer` (обёртка над `TextInput` с таймером), `Interview`.
+
+Чистые функции с тестами Vitest: `holland.ts` (`counts`, `code`, `matches`), `stars.ts`, `fallbacks.ts` (`heurEval`, `fallbackPlan`, реакции HR, заготовки советника), `tpl.ts`, редьюсер прогресса.
+
+## ИИ-запросы → где используются
+
+| type | Где | Ответ |
+| --- | --- | --- |
+| `profile_note` | Познай себя | text |
+| `why_feedback` | Профессия | text |
+| `letter_feedback` | Ур.1 | text |
+| `info_interview` | Ур.2: специалист отвечает на 3 выбранных вопроса | text |
+| `resume_review` | Ур.4 | text |
+| `pitch_feedback` | Ур.5 | text |
+| `hr_reaction` ×3, `hint` | Ур.5 | text |
+| `interview_eval` | Ур.5 | json |
+| `career_plan` | План | json |
+| `advisor_chat` | поле «Спросить» в окне советника | text |
+
+## Что взято из ранней переписки (ChatGPT, до ТЗ)
+
+ТЗ — более поздняя и сведённая версия, при расхождении побеждает ТЗ. Из переписки берём только то, что ТЗ дополняет:
+
+- **Советник — пиксельный робот** (оба источника называют его первым).
+- **Ур.1:** пример-ловушка «Здравствуйте, у вас есть работа? Возьмёте меня?» / «Привет! Я ищу работу, посмотрите моё резюме» против делового варианта — в варианты реплик звонка и блоков письма.
+- **Ур.3:** среди карточек «не моё» есть вакансии с завышенными требованиями (например, директор с опытом от 7 лет), а не только чужая профессия. В конце советник называет, где искать: enbek.kz, hh.kz, сайты компаний, профессиональные сообщества, ярмарки.
+- **Переходы:** при входе в уровень — короткая заставка с названием («Уровень 2 · Сеть связей»), затем карта маршрута.
+- **Тест Холланда:** кнопка «Назад» к предыдущему вопросу (есть и в прототипе).
+- **Требования задания** (цель и аудитория, карьерные сценарии, персонализация, виртуальный консультант, достоверность, тестирование, этика ИИ) — в фазе 7 сведём в README таблицу «требование → где в игре», чтобы показать преподавателю.
+
+Не берём (ТЗ решило иначе): баллы 0/100 вместо звёзд, свободное написание вопросов на ур.2 (в ТЗ выбор 3 из 8), «исправь резюме» на ур.4 (в ТЗ подбор вида и сборка из блоков), локации «город» и «офис» для профессии и плана, другой набор эмоций советника.
+
+## Ответы на вопросы фазы 0
+
+1. **Контент под профессию** — 6 кластеров по первой букве кода Холланда (`ClusterContent`) + подстановки `{profession}` и данные из `Profession`.
+2. **Кнопка «?»** — сначала контекстная подсказка к текущему шагу (из данных шага; на шагах ввода — ИИ-тип `hint`), под ней поле «Спросить» → `advisor_chat`. Клиент шлёт не больше 6 последних реплик, сервер режет по длине.
+3. **Тест Холланда** — все 6 вариантов сеткой 2×3, клавиши 1–6. `Choices` остаётся на 2–4 варианта, у теста свой компонент `QuizGrid`.
+4. **Лимит ИИ** — два token bucket: 40 запросов на игровую сессию (анонимный id из `localStorage`, заголовок `X-Session-Id`) и 300 на IP в час. Любой исчерпан → 429 → фолбэк.
+5. **Экран согласия** — вместо «ответы не сохраняются»: «Ответы хранятся только в твоём браузере и на сервер не сохраняются; ИИ видит их, только чтобы дать обратную связь. Кнопка “Начать заново” стирает всё».

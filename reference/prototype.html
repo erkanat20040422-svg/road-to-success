@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карьерный выбор</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: учебная игра, дружелюбно и чётко
+   IDEA схема метро карьерного маршрута: четыре станции от «Познай себя» до плана
+   PICTURE линия маршрута с текущей станцией, под ней сама игровая карточка
+   COLOUR глубокий зелёный, белый, лаймовый, коралловый акцент
+   TYPE Inter Tight 700 + Inter
+   LAYOUT зелёная полоса с маршрутом сверху; ниже игра слева, консультант справа; на телефоне консультант — выдвижная панель */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eee9);--mute:light-dark(#4f625c,#9fb2ab);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--coralInk:light-dark(#c2402c,#ff8a77);--panel:light-dark(#f2f7f4,#16211e);--line:light-dark(#d3e0d9,#2a3b36);--acc:light-dark(#00463c,#9fe0b4)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}
+h3{font-size:19px}
+p{margin:0 0 12px}
+a{color:var(--acc)}
+.hero{background:var(--g);color:#fff;padding:clamp(22px,3vw,40px) max(5vw,16px) 28px}
+.hd{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.hd h1{font-size:clamp(30px,4.4vw,48px)}
+.hd p{margin:6px 0 0;color:var(--lime);font-size:16px}
+.badge{font-size:14px;padding:7px 12px;border-radius:99px;border:1px solid rgba(230,245,200,.5);color:var(--lime);white-space:nowrap}
+.badge.on{background:var(--lime);color:var(--g);border-color:var(--lime);font-weight:600}
+.route{max-width:1240px;margin:28px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;color:rgba(255,255,255,.75)}
+.st::before{content:"";position:absolute;top:19px;right:50%;width:100%;height:8px;background:rgba(230,245,200,.25)}
+.st:first-child::before{display:none}
+.st.done::before,.st.cur::before{background:var(--lime)}
+.dot{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--g);border:4px solid rgba(230,245,200,.45);color:var(--lime)}
+.st.done .dot{background:var(--lime);border-color:var(--lime);color:var(--g)}
+.st.cur .dot{background:var(--coral);border-color:#fff;color:#fff;transform:scale(1.12)}
+.st.cur{color:#fff;font-weight:600}
+.ck{display:block;width:9px;height:16px;border:solid currentColor;border-width:0 3.5px 3.5px 0;transform:translateY(-2px) rotate(45deg)}
+.layout{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.stage{min-height:420px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.lead{font-size:17px;color:var(--mute);max-width:62ch}
+.kick{font-size:14px;color:var(--mute);margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.opt,.pc{font:inherit;color:inherit;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;min-height:56px;cursor:pointer}
+.opt:hover,.pc:hover{border-color:var(--acc)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:0 22px;min-height:48px;cursor:pointer;background:var(--g);color:#fff}
+:root[data-theme=dark] .btn{background:#9fe0b4;color:#0e1513}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:#9fe0b4;color:#0e1513}}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.prog{height:8px;background:var(--line);border-radius:9px;margin:14px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--coral);transition:width .3s}
+.bars{display:grid;gap:8px;margin:18px 0}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px}
+.bar .tr{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--acc);border-radius:7px}
+.bar.top .tr i{background:var(--coral)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.code{font:700 clamp(44px,7vw,64px)/1 "Inter Tight",sans-serif;color:var(--coralInk)}
+.note{border-left:4px solid var(--coral);background:var(--bg);padding:14px 16px;border-radius:0 12px 12px 0;margin:16px 0;white-space:pre-wrap}
+.note.ai::before{content:"Консультант";display:block;font-size:13px;font-weight:600;color:var(--coralInk);margin-bottom:4px}
+.plist{display:grid;gap:10px;margin-top:18px}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.pc.sel{border-color:var(--coral);border-width:2px}
+.pc small{color:var(--mute);font-size:14px}
+.pc .m{font:700 22px "Inter Tight",sans-serif;color:var(--acc);white-space:nowrap}
+.det{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 16px;margin:16px 0;font-size:15px}
+.det dt{color:var(--mute)}
+.det dd{margin:0}
+textarea,input[type=text]{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:110px;resize:vertical}
+label.l{display:block;font-weight:600;margin:18px 0 8px}
+.chat{display:grid;gap:10px;margin:16px 0}
+.msg{max-width:88%;padding:11px 14px;border-radius:14px;white-space:pre-wrap}
+.msg.hr{background:var(--bg);border:1px solid var(--line)}
+.msg.me{justify-self:end;background:var(--g);color:#fff}
+.msg.re{background:var(--bg);border:1px dashed var(--coral);font-size:15px}
+.msg small{display:block;font-size:13px;opacity:.75;margin-bottom:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.tl{display:grid;gap:18px;margin:20px 0}
+.tl>div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px}
+.tl .p{font:700 20px/1.2 "Inter Tight",sans-serif;color:var(--coralInk);white-space:nowrap}
+.tl ul,.lst{margin:6px 0 0;padding-left:20px}
+.err{color:var(--coralInk);font-size:15px;margin-top:8px}
+.wait{color:var(--mute);font-style:italic}
+.eth{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:18px 0;padding:0;list-style:none;font-size:15px}
+.eth li{padding-left:14px;border-left:3px solid var(--acc)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:15px}
+.chk input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:#00463c}
+.stars{display:flex;gap:6px}
+.consult{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.consult header{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.consult header p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.clog{flex:1;overflow-y:auto;padding:14px;display:grid;gap:10px;align-content:start;min-height:240px}
+.clog .msg{max-width:100%;font-size:15px}
+.cform{padding:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.cform textarea{min-height:64px}
+.x{display:none;font:inherit;font-size:22px;background:none;border:0;color:var(--ink);width:44px;height:44px;cursor:pointer}
+.fab{display:none}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 32px;font-size:14px;color:var(--mute)}
+@media(max-width:979px){.layout{grid-template-columns:minmax(0,1fr)}.consult{position:fixed;inset:auto 0 0 0;top:auto;max-height:78vh;border-radius:16px 16px 0 0;z-index:20;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s}.consult.open{transform:none;visibility:visible}body{padding-bottom:72px}.x{display:block}.fab{display:block;position:fixed;right:16px;bottom:16px;z-index:19;box-shadow:0 4px 14px rgba(0,0,0,.25);background:var(--coral);color:#fff}}
+@media(max-width:600px){.opts,.eth{grid-template-columns:minmax(0,1fr)}.st .nm{font-size:11px;line-height:1.25;hyphens:auto;overflow-wrap:anywhere;padding:0 2px}.dot{width:38px;height:38px}.st::before{top:15px;height:6px}.det{grid-template-columns:minmax(0,1fr);gap:2px}.det dd{margin-bottom:8px}.bar{grid-template-columns:minmax(0,1fr) 2.6em;gap:4px 10px;font-size:14px}.bar>span:first-child{grid-column:1/-1}.tl>div{grid-template-columns:minmax(0,1fr);gap:4px}.msg{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hd">
+    <div><h1>Карьерный выбор: найди свой путь</h1><p>Игра-симулятор по профориентации с ИИ-консультантом</p></div>
+    <div id="aiBadge" class="badge">ИИ: подключаюсь…</div>
+  </div>
+  <div class="route" id="route"></div>
+</header>
+<div class="layout">
+  <main id="stage" class="stage" aria-live="polite"></main>
+  <aside id="consult" class="consult" aria-label="Карьерный консультант">
+    <header><div><h3>Карьерный консультант</h3><p>ИИ-помощник, а не живой специалист</p></div><button class="x" id="cx" aria-label="Закрыть">×</button></header>
+    <div class="clog" id="clog"></div>
+    <form class="cform" id="cform"><textarea id="cin" placeholder="Спроси о профессии, навыках или следующем шаге"></textarea><button class="btn" id="csend" type="submit">Спросить</button></form>
+  </aside>
+</div>
+<button class="btn fab" id="fab">Консультант</button>
+<p class="foot">Учебный прототип. Описания профессий обобщённые; актуальные вакансии и зарплаты смотрите на <a href="https://www.enbek.kz" target="_blank" rel="noopener">enbek.kz</a> и <a href="https://hh.kz" target="_blank" rel="noopener">hh.kz</a>. Ответы никуда не сохраняются.</p>
+<script>
+{
+const T={R:{n:'Реалистический',d:'практик: техника, работа руками, осязаемый результат'},I:{n:'Исследовательский',d:'аналитик: разбираться, как всё устроено, решать задачи'},A:{n:'Артистический',d:'творец: идеи, образы, самовыражение'},S:{n:'Социальный',d:'помощник: люди, обучение, поддержка'},E:{n:'Предприимчивый',d:'лидер: убеждать, управлять, запускать проекты'},C:{n:'Конвенциональный',d:'организатор: порядок, данные, правила'}};
+const Q=[
+{q:'Что тебе больше нравится делать?',o:{R:'Чинить, собирать, работать руками или с техникой',I:'Разбираться, как всё устроено, решать сложные задачи',A:'Придумывать, рисовать, писать, создавать новое',S:'Объяснять, помогать и поддерживать людей',E:'Убеждать, вести за собой, запускать проекты',C:'Наводить порядок в данных, документах и планах'}},
+{q:'Каким ты видишь свой идеальный рабочий день?',o:{R:'На объекте, в мастерской или лаборатории',I:'Над исследованием или задачей, где надо подумать',A:'В студии над собственным проектом',S:'В общении: ученики, клиенты или пациенты',E:'На встречах, переговорах и презентациях',C:'В офисе, с понятным планом и чёткими задачами'}},
+{q:'Что для тебя важнее всего в работе?',o:{R:'Видеть осязаемый результат своего труда',I:'Постоянно узнавать новое',A:'Свобода и возможность самовыражения',S:'Польза для других людей',E:'Доход, рост и влияние',C:'Стабильность и предсказуемость'}},
+{q:'В командном проекте ты обычно…',o:{R:'Берёшь техническую часть',I:'Ищешь информацию и лучшее решение',A:'Отвечаешь за идеи и оформление',S:'Следишь, чтобы всем было комфортно',E:'Становишься лидером и распределяешь роли',C:'Составляешь план и следишь за сроками'}},
+{q:'Какие задания в учёбе тебе даются легче?',o:{R:'Практические и лабораторные работы',I:'Задачи по математике и логике',A:'Творческие задания и эссе',S:'Обсуждения, выступления, работа в группах',E:'Защита проектов и дебаты',C:'Задания с чёткими правилами и образцом'}},
+{q:'Как ты охотнее проведёшь свободный день?',o:{R:'Поход, спорт или ремонт чего-нибудь',I:'Научпоп, головоломки или эксперимент',A:'Музыка, фото, рисование',S:'Волонтёрство или встреча с друзьями',E:'Подработка или свой мини-бизнес',C:'Разобрать финансы и спланировать неделю'}}
+];
+const P=[
+{id:'mech',n:'Инженер-механик',t:'RI',duty:'Проектирует и обслуживает машины и оборудование, делает расчёты узлов, контролирует ремонт.',skills:['Инженерная графика (CAD)','Технические расчёты','Чтение технической документации','Охрана труда'],edu:'Высшее техническое: машиностроение, транспорт',where:'Заводы, горнодобывающие и нефтегазовые компании, сервисные центры',grow:'Инженер → ведущий инженер → главный механик',iq:'На линии сломался станок, а запасная деталь придёт только через неделю. Ваши действия?'},
+{id:'energy',n:'Инженер-энергетик',t:'RC',duty:'Обслуживает и проектирует электросети и оборудование, следит за безопасностью и бесперебойной работой.',skills:['Электротехника','Правила электробезопасности','Чтение схем','Автоматизация процессов'],edu:'Электроэнергетика в вузе или колледже',where:'Электростанции, сетевые компании, заводы, строительство',grow:'Инженер → ведущий инженер → главный энергетик',iq:'Во время вашей смены отключилось питание на важном участке. Ваши действия?'},
+{id:'dev',n:'Программист (backend)',t:'IR',duty:'Пишет серверную часть приложений, работает с базами данных, исправляет ошибки и ускоряет систему.',skills:['Язык программирования (Go, Python, Java)','SQL и базы данных','Git и командная разработка','Алгоритмы'],edu:'IT-специальность вуза или курсы плюс портфолио',where:'IT-компании, банки, телеком, госсектор, удалённая работа',grow:'Junior → Middle → Senior → тимлид или архитектор',iq:'Вы нашли ошибку в своём коде уже после выпуска обновления. Что сделаете?'},
+{id:'data',n:'Аналитик данных',t:'IC',duty:'Собирает и очищает данные, строит отчёты и дашборды, ищет закономерности, помогает принимать решения.',skills:['SQL','Excel и Power BI','Python для анализа','Статистика'],edu:'Математика, информационные системы, экономика; курсы по анализу данных',where:'Банки, ритейл, телеком, маркетплейсы, госорганы',grow:'Младший аналитик → аналитик → ведущий аналитик → руководитель аналитики',iq:'Руководитель просит отчёт к утру, но в данных явные ошибки. Как поступите?'},
+{id:'doc',n:'Врач',t:'IS',duty:'Диагностирует и лечит заболевания, консультирует пациентов, ведёт медицинскую документацию.',skills:['Клиническое мышление','Общение с пациентами','Стрессоустойчивость','Медицинская документация'],edu:'Медицинский университет, затем интернатура или резидентура',where:'Поликлиники, больницы, частные клиники',grow:'Врач → специалист высшей категории → заведующий отделением',iq:'Пациент не согласен с вашим диагнозом и повышает голос. Ваши действия?'},
+{id:'arch',n:'Архитектор',t:'AR',duty:'Проектирует здания и пространства, готовит чертежи и визуализации, согласует проект с заказчиком.',skills:['AutoCAD и Revit','Композиция и рисунок','Строительные нормы','Презентация проекта'],edu:'Архитектурный факультет вуза',where:'Проектные бюро, строительные компании, акиматы',grow:'Архитектор → главный архитектор проекта → своё бюро',iq:'Заказчик хочет изменение, которое нарушает строительные нормы. Как поступите?'},
+{id:'design',n:'Графический дизайнер',t:'AE',duty:'Создаёт визуальный стиль: логотипы, баннеры, макеты сайтов и соцсетей.',skills:['Figma и Adobe','Типографика и композиция','Работа с брифом','Портфолио'],edu:'Дизайн в вузе или колледже, либо курсы плюс портфолио',where:'Агентства, IT-компании, фриланс',grow:'Младший дизайнер → дизайнер → арт-директор',iq:'Клиенту не нравится макет, но он не может объяснить почему. Что будете делать?'},
+{id:'journ',n:'Журналист / контент-менеджер',t:'AS',duty:'Готовит тексты, видео и посты, проверяет факты, ведёт медиа и соцсети.',skills:['Грамотное письмо','Проверка фактов','Видео и соцсети','Интервьюирование'],edu:'Журналистика, филология или курсы плюс публикации',where:'СМИ, пресс-службы, агентства, бренды',grow:'Автор → редактор → главный редактор или руководитель контента',iq:'Вы опубликовали материал, а в нём оказалась фактическая ошибка. Ваши действия?'},
+{id:'psy',n:'Педагог-психолог',t:'SI',duty:'Консультирует учащихся, проводит диагностику и занятия, помогает в трудных ситуациях и с профориентацией.',skills:['Активное слушание','Психодиагностика','Профессиональная этика','Ведение групп'],edu:'Психология или педагогика, желательно магистратура',where:'Школы, колледжи, вузы, центры поддержки',grow:'Психолог → методист → руководитель психологической службы',iq:'Ученик рассказал вам о серьёзной проблеме и просит никому не говорить. Как поступите?'},
+{id:'teach',n:'Учитель',t:'SA',duty:'Ведёт уроки, готовит материалы, оценивает учащихся, работает с родителями.',skills:['Методика преподавания','Управление классом','Цифровые инструменты обучения','Публичные выступления'],edu:'Педагогический вуз или предметная специальность с педагогической подготовкой',where:'Школы, колледжи, учебные центры, онлайн-школы',grow:'Учитель → педагог-эксперт → завуч → директор',iq:'Половина класса не поняла тему, а через неделю контрольная. Что сделаете?'},
+{id:'hr',n:'HR-менеджер',t:'SE',duty:'Ищет и отбирает сотрудников, проводит собеседования и адаптацию, участвует в обучении персонала.',skills:['Проведение интервью','Трудовое законодательство','Деловая переписка','Переговоры'],edu:'Управление персоналом, психология, менеджмент',where:'Компании любого профиля, кадровые агентства',grow:'Рекрутер → HR-менеджер → HR бизнес-партнёр → HR-директор',iq:'Есть два сильных кандидата на одно место, и руководитель торопит. Как будете выбирать?'},
+{id:'pm',n:'Менеджер проектов',t:'EC',duty:'Планирует проект, распределяет задачи, следит за сроками и бюджетом, общается с заказчиком.',skills:['Планирование и Agile','Управление рисками','Коммуникация с заказчиком','Jira или Trello'],edu:'Менеджмент, IT или профильная специальность плюс курсы (Scrum, PMP)',where:'IT, строительство, образование, ивент-агентства',grow:'Координатор → менеджер проектов → руководитель программы',iq:'Ключевой участник команды заболел за неделю до дедлайна. Ваши действия?'},
+{id:'mkt',n:'Маркетолог',t:'EA',duty:'Изучает аудиторию, запускает рекламу, анализирует результаты кампаний.',skills:['Анализ аудитории','Таргетированная реклама','Веб-аналитика','Копирайтинг'],edu:'Маркетинг, экономика или курсы плюс кейсы',where:'Компании, агентства, онлайн-бизнес',grow:'Специалист → маркетолог → руководитель маркетинга',iq:'Рекламная кампания потратила бюджет, а заявок почти нет. Что сделаете?'},
+{id:'acc',n:'Бухгалтер',t:'CI',duty:'Ведёт учёт, готовит отчётность и налоговые декларации, контролирует документы.',skills:['1С: Бухгалтерия','Налоговое законодательство РК','Excel','МСФО'],edu:'Учёт и аудит, финансы; профессиональные сертификаты',where:'Компании, банки, аудиторские фирмы, госучреждения',grow:'Бухгалтер → главный бухгалтер → финансовый директор',iq:'Перед сдачей отчёта вы нашли расхождение в цифрах. Как поступите?'},
+{id:'log',n:'Логист',t:'CE',duty:'Организует перевозку и хранение грузов, выбирает маршруты, контролирует сроки поставок.',skills:['Планирование маршрутов','Таможенные документы','Учётные системы и Excel','Переговоры с перевозчиками'],edu:'Логистика, транспорт, экономика',where:'Транспортные компании, ритейл, производство',grow:'Логист → старший логист → руководитель отдела логистики',iq:'Груз застрял на границе, а клиент ждёт поставку завтра. Ваши действия?'}
+];
+const SOFT=['Публичные выступления','Тайм-менеджмент','Английский язык','Работа в команде','Критическое мышление'];
+const RT=['Познай себя','Выбери профессию','Собеседование','План карьеры'];
+const RULES='Ты — виртуальный карьерный консультант в учебной профориентационной игре для студентов и молодых специалистов Казахстана. Пиши по-русски, на «ты», просто, тепло и по делу, без markdown-разметки. Не выдумывай зарплаты, вакансии и статистику: если об этом спрашивают, советуй смотреть enbek.kz и hh.kz. Не делай выводов по полу, возрасту или национальности. Помни: окончательное решение о профессии принимает сам игрок.';
+const blank=()=>({step:'intro',agree:false,qi:0,ans:[],profNote:'',all:false,open:null,prof:null,why:'',whyFb:'',iv:[],draft:'',hint:'',ivEval:null,skills:[],goal:'',plan:null,fb:{r:0,t:''},chat:[{r:'a',t:'Привет! Я карьерный консультант. Сопровождаю тебя на всех этапах игры: спрашивай о профессиях, навыках или о том, что делать дальше.'}],loading:null,err:''});
+let S=blank();
+let ai=null,aiState='wait';
+const $=id=>document.getElementById(id);
+const st=$('stage');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+const fmt=n=>n.toFixed(1).replace('.',',');
+
+function badge(){const b=$('aiBadge');if(ai){b.textContent='ИИ-консультант подключён';b.className='badge on'}else if(aiState==='wait'){b.textContent='ИИ: подключаюсь…';b.className='badge'}else{b.textContent='ИИ недоступен: игра идёт по сценарию';b.className='badge'}}
+if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(s=>{ai=s||null;aiState='done';badge()}).catch(()=>{aiState='done';badge()})}else{aiState='done'}
+badge();
+
+async function askText(prompt){if(!ai)return null;try{const r=await ai(prompt);return(r&&r.text||'').trim()||null}catch(e){if(e&&e.code==='not_granted'){ai=null;badge()}return null}}
+async function askJSON(prompt){if(!ai)return null;if(typeof ai.json==='function'){try{const v=await ai.json(prompt);if(v&&typeof v==='object')return v}catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited')){if(e.code==='not_granted'){ai=null;badge()}return null}}}const t=await askText(prompt);const m=t&&t.match(/\{[\s\S]*\}/);try{return m?JSON.parse(m[0]):null}catch(e){return null}}
+
+function counts(){const c={R:0,I:0,A:0,S:0,E:0,C:0};S.ans.forEach(t=>c[t]++);return c}
+function code(){const c=counts();return Object.keys(c).sort((a,b)=>c[b]-c[a]||'RIASEC'.indexOf(a)-'RIASEC'.indexOf(b)).slice(0,2).join('')}
+function matches(){const c=counts(),v=Object.values(c).sort((a,b)=>b-a),mx=2*v[0]+v[1]||1;return P.map(p=>({p,m:Math.min(100,Math.round(100*(2*c[p.t[0]]+c[p.t[1]])/mx))})).sort((a,b)=>b.m-a.m)}
+const prof=()=>P.find(p=>p.id===S.prof);
+const codeText=()=>code().split('').map(k=>T[k].n).join(' + ');
+function ctx(){const p=prof();return `Контекст игры. Этап: ${RT[Math.max(0,routeIdx())]||'итог'}. Код Холланда игрока: ${S.ans.length===6?code()+' ('+codeText()+')':'тест ещё не пройден'}. Выбранная профессия: ${p?p.n:'ещё не выбрана'}.${S.goal?' Цель на 5 лет: '+S.goal+'.':''}`}
+const ivQs=p=>[`Расскажите немного о себе. Почему вас интересует профессия «${p.n}»?`,p.iq,'Руководитель раскритиковал вашу работу при коллегах. Как вы отреагируете и что сделаете дальше?'];
+const routeIdx=()=>({intro:-1,quiz:0,profile:0,prof:1,iv:2,plan:3,result:4})[S.step];
+
+function route(){const k=routeIdx();$('route').innerHTML=RT.map((n,i)=>`<div class="st ${i<k?'done':i===k?'cur':''}"><span class="dot">${i<k?'<i class="ck" aria-label="пройдено"></i>':i+1}</span><span class="nm">${n}</span></div>`).join('')}
+
+const V={
+intro:()=>`<div class="card"><div class="kick">Добро пожаловать</div><h2>Пройди путь от «кто я?» до плана карьеры на 5 лет</h2><p class="lead" style="margin-top:12px">Четыре станции: короткий тест интересов по типологии Холланда, выбор профессии, собеседование, где ИИ играет HR-специалиста, и личный план развития. Это займёт 15–20 минут.</p>
+<h3 style="margin-top:22px">Перед началом</h3><ul class="eth"><li>Ты общаешься с искусственным интеллектом, а не с живым консультантом.</li><li>Ответы не сохраняются; их видит только ИИ, чтобы дать обратную связь.</li><li>Мы не спрашиваем пол, возраст и национальность: рекомендации от них не зависят.</li><li>Результат — отправная точка для размышлений, а не психологическое заключение. Решение всегда за тобой.</li></ul>
+<label class="chk"><input type="checkbox" id="agree" ${S.agree?'checked':''}> Я прочитал(а) условия и участвую добровольно</label><div class="row"><button class="btn" data-act="start" ${S.agree?'':'disabled'}>Начать игру</button></div></div>`,
+quiz:()=>{const q=Q[S.qi],r=(S.qi*2)%6,keys=('RIASEC'.slice(r)+'RIASEC'.slice(0,r)).split('');return `<div class="card"><div class="kick">Станция 1 · Познай себя · вопрос ${S.qi+1} из ${Q.length}</div><div class="prog"><i style="width:${S.qi/Q.length*100}%"></i></div><h2 style="margin-top:14px">${q.q}</h2><div class="opts">${keys.map(k=>`<button class="opt" data-act="ans" data-v="${k}">${q.o[k]}</button>`).join('')}</div>${S.qi?'<div class="row"><button class="btn alt" data-act="back">Назад</button></div>':''}</div>`},
+profile:()=>{const c=counts(),cd=code(),mx=Math.max(...Object.values(c))||1;return `<div class="card"><div class="kick">Станция 1 · Твой профессиональный профиль</div><div class="row" style="margin-top:4px;gap:18px"><div class="code">${cd}</div><div><h2>${codeText()}</h2><p class="lead" style="margin:6px 0 0">${T[cd[0]].d}; ${T[cd[1]].d}</p></div></div>
+<div class="bars">${Object.keys(T).sort((a,b)=>c[b]-c[a]).map(k=>`<div class="bar ${cd.includes(k)?'top':''}"><span>${T[k].n}</span><span class="tr"><i style="width:${c[k]/mx*100}%"></i></span><b>${c[k]}</b></div>`).join('')}</div>
+${S.loading==='prof-note'?'<p class="wait">Консультант анализирует профиль…</p>':S.profNote?`<div class="note ai">${esc(S.profNote)}</div>`:''}
+<div class="row"><button class="btn" data-act="toProf">Дальше: выбрать профессию</button><button class="btn alt" data-act="restartQuiz">Пройти тест заново</button></div></div>`},
+prof:()=>{const ms=matches(),list=S.all?ms:ms.slice(0,3),p=prof();return `<div class="card"><div class="kick">Станция 2 · Выбери профессию</div><h2>${S.all?'Все профессии':'Подходят твоему профилю '+code()}</h2><p class="lead" style="margin-top:8px">Открой карточку, чтобы узнать обязанности и требования. Процент показывает совпадение с твоими интересами.</p>
+<div class="plist">${list.map(({p:x,m})=>`<button class="pc ${S.open===x.id?'sel':''}" data-act="open" data-v="${x.id}"><span><b>${x.n}</b><br><small>${T[x.t[0]].n} + ${T[x.t[1]].n.toLowerCase()}</small></span><span class="m">${m}%</span></button>${S.open===x.id?det(x):''}`).join('')}</div>
+<div class="row"><button class="btn alt" data-act="all">${S.all?'Показать только подходящие':'Показать все профессии ('+P.length+')'}</button></div>
+${p?`<label class="l" for="why">Почему ты выбираешь профессию «${p.n}»?</label><textarea id="why" data-bind="why" placeholder="Что тебя привлекает, какие свои качества ты здесь видишь">${esc(S.why)}</textarea>${S.err?`<p class="err">${S.err}</p>`:''}
+${S.loading==='why'?'<p class="wait">Консультант читает твой ответ…</p>':S.whyFb?`<div class="note ai">${esc(S.whyFb)}</div>`:''}
+<div class="row">${S.whyFb?'<button class="btn" data-act="toIv">Дальше: собеседование</button><button class="btn alt" data-act="why">Отправить заново</button>':'<button class="btn" data-act="why">Отправить консультанту</button>'}</div>`:''}</div>`},
+iv:()=>{const p=prof(),qs=ivQs(p),n=S.iv.length,done=n>=3&&S.iv[n-1].r;return `<div class="card"><div class="kick">Станция 3 · Собеседование на должность «${p.n}»</div><h2>${S.ivEval?'Итоги собеседования':'HR-специалист задаёт три вопроса'}</h2>
+<div class="chat">${S.iv.map((x,i)=>`<div class="msg hr"><small>HR · вопрос ${i+1}</small>${esc(x.q)}</div><div class="msg me">${esc(x.a)}</div>${x.r?`<div class="msg re"><small>Реакция HR</small>${esc(x.r)}</div>`:''}`).join('')}
+${n<3&&S.loading!=='iv'?`<div class="msg hr"><small>HR · вопрос ${n+1}</small>${esc(qs[n])}</div>`:''}</div>
+${S.loading==='iv'?'<p class="wait">HR обдумывает ответ…</p>':''}
+${n<3&&S.loading!=='iv'?`<textarea id="ivA" data-bind="draft" placeholder="Твой ответ. Лучше всего работают конкретные примеры: ситуация → что сделал → результат">${esc(S.draft)}</textarea>${S.err?`<p class="err">${S.err}</p>`:''}${S.loading==='hint'?'<p class="wait">Консультант подбирает подсказку…</p>':S.hint?`<div class="note ai">${esc(S.hint)}</div>`:''}<div class="row"><button class="btn" data-act="ivSend">Ответить</button><button class="btn alt" data-act="hint">Подсказка консультанта</button></div>`:''}
+${done&&!S.ivEval?(S.loading==='eval'?'<p class="wait">HR оценивает собеседование…</p>':'<div class="row"><button class="btn" data-act="eval">Получить оценку</button></div>'):''}
+${S.ivEval?evalView(S.ivEval)+'<div class="row"><button class="btn" data-act="toPlan">Дальше: план карьеры</button><button class="btn alt" data-act="ivAgain">Пройти собеседование ещё раз</button></div>':''}</div>`},
+plan:()=>{const p=prof(),all=[...p.skills,...SOFT];return `<div class="card"><div class="kick">Станция 4 · План карьеры</div><h2>Кем ты хочешь стать через 5 лет?</h2>
+<label class="l" for="goal">Цель</label><input type="text" id="goal" data-bind="goal" value="${esc(S.goal)}" placeholder="Например: ведущий специалист (${esc(p.n.toLowerCase())}) в крупной компании">
+<label class="l">Какие навыки хочешь развить? Выбери до четырёх</label><div class="chips">${all.map(s=>`<button class="chip ${S.skills.includes(s)?'on':''}" data-act="skill" data-v="${esc(s)}" aria-pressed="${S.skills.includes(s)}">${esc(s)}</button>`).join('')}</div>
+${S.err?`<p class="err">${S.err}</p>`:''}
+${S.loading==='plan'?'<p class="wait">Консультант составляет план…</p>':S.plan?planView(S.plan):''}
+<div class="row">${S.plan?'<button class="btn" data-act="toResult">Посмотреть итог</button><button class="btn alt" data-act="mkPlan">Пересобрать план</button>':'<button class="btn" data-act="mkPlan">Составить план</button>'}</div></div>`},
+result:()=>{const p=prof(),e=S.ivEval;return `<div class="card"><div class="kick">Финиш</div><h2>Твой карьерный маршрут</h2>
+<dl class="det"><dt>Профиль</dt><dd><b>${code()}</b> · ${codeText()}</dd><dt>Профессия</dt><dd>${p.n}</dd><dt>Собеседование</dt><dd>${fmt(avg(e))} из 5</dd><dt>Цель на 5 лет</dt><dd>${esc(S.goal)}</dd><dt>Навыки в фокусе</dt><dd>${S.skills.map(esc).join(', ')}</dd><dt>Первый шаг</dt><dd>${esc(S.plan.first_step||'')}</dd></dl>
+<div class="row"><button class="btn" data-act="copy">Скопировать результат</button><button class="btn alt" data-act="again">Сыграть снова</button></div><p id="cpMsg" class="kick" style="margin-top:8px"></p></div>
+<div class="card" style="margin-top:18px"><div class="kick">Тестирование игры</div><h3>Оцени игру, это поможет её улучшить</h3><div class="stars" style="margin-top:12px">${[1,2,3,4,5].map(i=>`<button class="chip ${S.fb.r>=i?'on':''}" data-act="rate" data-v="${i}" aria-label="${i} из 5">${i}</button>`).join('')}</div>
+<label class="l" for="fbt">Что было полезно, а что стоит улучшить?</label><textarea id="fbt" data-bind="fbt">${esc(S.fb.t)}</textarea><div class="row"><button class="btn alt" data-act="copyFb">Скопировать отзыв для разработчиков</button></div><p id="fbMsg" class="kick" style="margin-top:8px"></p></div>`}
+};
+function det(x){return `<div class="card" style="background:var(--bg);padding:16px 18px"><dl class="det" style="margin:0"><dt>Чем занимается</dt><dd>${x.duty}</dd><dt>Ключевые навыки</dt><dd>${x.skills.join(', ')}</dd><dt>Образование</dt><dd>${x.edu}</dd><dt>Где работать</dt><dd>${x.where}</dd><dt>Рост</dt><dd>${x.grow}</dd><dt>Зарплата и вакансии</dt><dd>Актуальные данные: <a href="https://www.enbek.kz" target="_blank" rel="noopener">enbek.kz</a>, <a href="https://hh.kz" target="_blank" rel="noopener">hh.kz</a></dd></dl>${S.prof===x.id?'<p class="kick" style="margin:12px 0 0">Выбрано</p>':`<div class="row" style="margin-top:14px"><button class="btn" data-act="pick" data-v="${x.id}">Выбрать эту профессию</button></div>`}</div>`}
+const avg=e=>{const v=Object.values(e.scores);return v.reduce((a,b)=>a+b,0)/v.length};
+function evalView(e){return `<div class="row" style="gap:16px"><div class="code">${fmt(avg(e))}</div><div><b>из 5</b><br><span class="kick">${e.src==='ai'?'оценка ИИ-HR':'оценка по упрощённым правилам (ИИ недоступен)'}</span></div></div>${e.verdict?`<p style="margin-top:10px">${esc(e.verdict)}</p>`:''}
+<div class="bars">${Object.entries(e.scores).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="tr"><i style="width:${v/5*100}%"></i></span><b>${v}/5</b></div>`).join('')}</div>
+<div class="opts" style="margin-top:4px"><div><h3>Что получилось</h3><ul class="lst">${(e.strengths||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div><div><h3>Что улучшить</h3><ul class="lst">${(e.improve||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`}
+function planView(pl){return `<div class="tl">${pl.steps.map(s=>`<div><span class="p">${esc(s.period)}</span><div><b>${esc(s.title)}</b><ul>${(s.actions||[]).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div></div>`).join('')}</div>${pl.risks&&pl.risks.length?`<h3>Возможные трудности</h3><ul class="lst">${pl.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}<div class="note ai">Первый шаг на этой неделе: ${esc(pl.first_step||'')}</div>`}
+
+function render(){route();st.innerHTML=V[S.step]();const ag=$('agree');if(ag)ag.onchange=()=>{S.agree=ag.checked;render()}}
+
+function heurEval(){const all=S.iv.map(x=>x.a),w=all.map(words),ex=/например|когда|однажды|был[аио]?\b|сделал|на практике|в школе|в универ|в колледже|в проекте|опыт/i,rs=/потому|поэтому|так как|чтобы|сначала|затем|во-первых|в итоге/i,un=/не знаю|наверное|может быть|сложно сказать|без понятия/i,p=prof();
+const sc=v=>Math.max(1,Math.min(5,Math.round(v)));const fullness=sc(w.reduce((a,b)=>a+b,0)/3/8),arg=sc(1+all.filter(a=>rs.test(a)).length*1.3),exm=sc(1+all.filter(a=>ex.test(a)).length*1.3),conf=sc(5-all.filter(a=>un.test(a)).length*1.5-(w.some(x=>x<8)?1:0)),fit=sc(2+(all[0].toLowerCase().includes(p.n.split(' ')[0].toLowerCase().slice(0,5))?1:0)+(w[1]>=20?1:0)+(rs.test(all[1])?1:0));
+const scores={'Полнота':fullness,'Аргументация':arg,'Примеры из опыта':exm,'Уверенность':conf,'Соответствие профессии':fit};const strengths=[],improve=[];
+if(fullness>=4)strengths.push('Ответы развёрнутые');else improve.push('Раскрывай ответы подробнее: 4–6 предложений на вопрос');
+if(exm>=3)strengths.push('Есть примеры из опыта');else improve.push('Опирайся на конкретные случаи: ситуация → действие → результат');
+if(arg>=3)strengths.push('Объясняешь свои решения');else improve.push('Объясняй, почему поступаешь именно так');
+if(conf>=4)strengths.push('Звучишь уверенно');else improve.push('Меньше «наверное» и «не знаю»: лучше честно назвать, как бы ты разобрался');
+return{scores,strengths,improve,verdict:'',src:'rules'}}
+function fallbackPlan(){const p=prof(),sk=S.skills.length?S.skills:p.skills.slice(0,2),g=p.grow.split('→').map(s=>s.trim());return{steps:[{period:'0–1 год',title:'Фундамент',actions:[`Освоить: ${sk.slice(0,2).join(', ')}`,'Пройти практику или стажировку по профилю','Собрать первые работы или кейсы в портфолио']},{period:'1–3 года',title:`Первая работа: ${g[0]}`,actions:[`Устроиться: ${p.where.split(',')[0].toLowerCase()} или похожая организация`,sk.length>2?`Развивать: ${sk.slice(2).join(', ')}`:'Найти наставника в компании','Раз в полгода обсуждать с руководителем свой рост']},{period:'3–5 лет',title:`Следующая ступень: ${g[1]||g[0]}`,actions:['Взять на себя ответственность за проект или участок','Получить профильный сертификат или поступить в магистратуру',S.goal?`Сверить прогресс с целью: ${S.goal}`:'Сверить прогресс с целью']}],risks:['Нехватка опыта на старте: решается практикой и стажировками','Выгорание: важно планировать отдых и не браться за всё сразу'],first_step:`Найти 3 вакансии «${p.n}» на enbek.kz или hh.kz и выписать требования`}}
+const okEval=e=>e&&e.scores&&typeof e.scores==='object'&&Object.values(e.scores).length>=3&&Object.values(e.scores).every(v=>typeof v==='number'&&v>=1&&v<=5);
+const okPlan=p=>p&&Array.isArray(p.steps)&&p.steps.length>=2&&p.steps.every(s=>s&&s.period&&s.title&&Array.isArray(s.actions));
+
+async function load(key,fn){S.loading=key;S.err='';render();try{await fn()}finally{S.loading=null;render()}}
+const A={
+start(){S.step='quiz';render()},
+ans(k){S.ans[S.qi]=k;S.ans.length=S.qi+1;if(S.qi<Q.length-1){S.qi++;render()}else{S.step='profile';S.profNote='';render();profNote()}},
+back(){S.qi=Math.max(0,S.qi-1);render()},
+restartQuiz(){S.qi=0;S.ans=[];S.step='quiz';render()},
+toProf(){S.step='prof';const m=matches();if(!S.open)S.open=m[0].p.id;render()},
+all(){S.all=!S.all;render()},
+open(v){S.open=S.open===v?null:v;render()},
+pick(v){if(S.prof!==v){S.prof=v;S.why='';S.whyFb='';S.iv=[];S.ivEval=null;S.plan=null;S.skills=[]}render();const t=$('why');if(t)t.focus()},
+async why(){const p=prof();if(words(S.why)<5){S.err='Напиши хотя бы одно-два предложения.';render();return}
+await load('why',async()=>{const c=counts();const r=await askText(`${RULES}\n\n${ctx()}\nБаллы по типам Холланда: ${Object.entries(c).map(([k,v])=>T[k].n+' '+v).join(', ')}.\nПрофессия «${p.n}»: ${p.duty} Навыки: ${p.skills.join(', ')}. Типы профессии: ${T[p.t[0]].n}, ${T[p.t[1]].n}.\nОбъяснение игрока, почему он выбрал эту профессию: «${S.why}»\n\nЗадание: 1) отметь, что в аргументации сильно; 2) если ожидания игрока расходятся с реальностью профессии или с его профилем, мягко скажи об этом; 3) задай два вопроса для размышления. До 120 слов, без заголовков.`);
+S.whyFb=r||`Хорошо, что ты объясняешь выбор своими словами. Сравни свои ожидания с реальными обязанностями: ${p.duty.toLowerCase()}\n\nВопросы для размышления:\n— Какие задачи в этой профессии тебе было бы интересно делать каждый день?\n— Что из ключевых навыков (${p.skills.slice(0,2).join(', ')}) у тебя уже есть, а что придётся развивать?`})},
+toIv(){S.step='iv';S.err='';render()},
+async ivSend(){const p=prof(),q=ivQs(p)[S.iv.length],a=S.draft.trim();if(words(a)<3){S.err='Ответ слишком короткий.';render();return}
+S.iv.push({q,a,r:null});S.draft='';S.hint='';const x=S.iv[S.iv.length-1];
+await load('iv',async()=>{const r=await askText(`Ты играешь HR-специалиста на учебном собеседовании на должность «${p.n}» в казахстанской компании. Говори на «вы», вежливо и живо, без markdown.\nВопрос: «${q}»\nОтвет кандидата: «${a}»\n\nДай короткую реакцию HR (1–2 предложения): отметь одно сильное место ответа или чего в нём не хватило. Не ставь оценок и не задавай новых вопросов.`);
+const w=words(a);x.r=r||(w<12?'Коротковато. На настоящем собеседовании лучше раскрыть мысль и привести пример.':/например|когда|однажды|был|сделал/i.test(a)?'Хорошо, что вы опираетесь на собственный опыт: это убеждает.':'Понятно. В следующих ответах попробуйте опираться на конкретные случаи из опыта.')})},
+async hint(){const p=prof(),q=ivQs(p)[S.iv.length];await load('hint',async()=>{const r=await askText(`${RULES}\n\nИгрок на учебном собеседовании (должность «${p.n}») затрудняется ответить на вопрос: «${q}». Его черновик: «${S.draft||'пока пусто'}».\nНе давай готовый ответ и не пиши формулировки за него. Задай 1–2 наводящих вопроса, которые помогут вспомнить свой пример (метод STAR: ситуация, задача, действие, результат). До 50 слов.`);
+S.hint=r||'Вспомни похожий случай из учёбы, практики или жизни. Какая была ситуация? Что именно сделал ты? Чем всё закончилось и чему ты научился?'})},
+async eval(){const p=prof();await load('eval',async()=>{const e=await askJSON(`Ты опытный HR-специалист. Оцени учебное собеседование кандидата на должность «${p.n}».\n${S.iv.map((x,i)=>`Вопрос ${i+1}: ${x.q}\nОтвет: ${x.a}`).join('\n\n')}\n\nВерни только JSON без пояснений: {"scores":{"Полнота":n,"Аргументация":n,"Примеры из опыта":n,"Уверенность":n,"Соответствие профессии":n},"strengths":["…","…"],"improve":["…","…"],"verdict":"одно ободряющее предложение-итог на «ты»"}, где n — целое от 1 до 5. Будь честным, но доброжелательным; пункты короткие, по-русски.`);
+S.ivEval=okEval(e)?Object.assign({strengths:[],improve:[],verdict:''},e,{src:'ai'}):heurEval()})},
+ivAgain(){S.iv=[];S.ivEval=null;S.draft='';S.hint='';render()},
+toPlan(){S.step='plan';S.err='';render()},
+skill(v){const i=S.skills.indexOf(v);if(i>=0)S.skills.splice(i,1);else if(S.skills.length<4)S.skills.push(v);else{S.err='Можно выбрать не больше четырёх навыков.';render();return}S.err='';render()},
+async mkPlan(){const p=prof();if(words(S.goal)<2){S.err='Опиши цель хотя бы парой слов.';render();return}if(!S.skills.length){S.err='Выбери хотя бы один навык.';render();return}
+await load('plan',async()=>{const r=await askJSON(`${RULES}\n\n${ctx()}\nПрофессия: ${p.n}. Где работают: ${p.where}. Карьерный рост: ${p.grow}. Образование: ${p.edu}.\nЦель игрока через 5 лет: «${S.goal}». Навыки, которые он хочет развить: ${S.skills.join(', ')}.\n\nСоставь реалистичный план развития на 5 лет для студента. Действия конкретные (практика, проекты, курсы, сертификаты), без выдуманных зарплат и названий несуществующих программ. Если цель нереалистична за 5 лет, мягко скорректируй её в первом пункте. Верни только JSON: {"steps":[{"period":"0–1 год","title":"…","actions":["…","…","…"]},{"period":"1–3 года","title":"…","actions":["…"]},{"period":"3–5 лет","title":"…","actions":["…"]}],"risks":["…","…"],"first_step":"одно действие на эту неделю"}`);
+S.plan=okPlan(r)?r:fallbackPlan()})},
+toResult(){S.step='result';render()},
+again(){const c=S.chat;S=blank();S.chat=c;render()},
+rate(v){S.fb.r=+v;render()},
+copy(){const p=prof(),e=S.ivEval;cp(`Карьерный выбор: мой результат\nПрофиль Холланда: ${code()} (${codeText()})\nПрофессия: ${p.n}\nСобеседование: ${fmt(avg(e))} из 5\nЦель на 5 лет: ${S.goal}\nНавыки в фокусе: ${S.skills.join(', ')}\n\nПлан:\n${S.plan.steps.map(s=>`${s.period}: ${s.title}\n${s.actions.map(a=>'  - '+a).join('\n')}`).join('\n')}\n\nПервый шаг: ${S.plan.first_step||''}`,'cpMsg')},
+copyFb(){if(!S.fb.r&&!S.fb.t.trim()){$('fbMsg').textContent='Поставь оценку или напиши пару слов.';return}cp(`Отзыв об игре «Карьерный выбор»\nОценка: ${S.fb.r||'—'} из 5\nПрофессия в игре: ${prof().n}\nКомментарий: ${S.fb.t}`,'fbMsg')}
+};
+function cp(text,id){const m=$(id);const ok=()=>{m.textContent='Скопировано'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok).catch(()=>{m.textContent='Не удалось скопировать автоматически: выдели текст выше вручную.'})}else m.textContent='Копирование недоступно в этом окне.'}
+async function profNote(){const c=counts(),cd=code();if(!ai){S.profNote=`Твои ведущие типы — ${T[cd[0]].n.toLowerCase()} и ${T[cd[1]].n.toLowerCase()}. Это значит, что тебе может подойти работа, где сочетаются ${T[cd[0]].d.split(': ')[1]} и ${T[cd[1]].d.split(': ')[1]}. Это отправная точка: посмотри профессии на следующей станции и сравни их со своими ожиданиями.`;render();return}
+await load('prof-note',async()=>{const r=await askText(`${RULES}\n\nИгрок прошёл короткий тест интересов по типологии Холланда (6 вопросов). Баллы: ${Object.entries(c).map(([k,v])=>T[k].n+' '+v).join(', ')}. Код: ${cd}.\nНапиши 3–4 предложения на «ты»: что говорит это сочетание об интересах игрока и какие сферы стоит исследовать. Подчеркни, что это отправная точка, а не приговор. Без списков.`);
+S.profNote=r||`Твои ведущие типы — ${T[cd[0]].n.toLowerCase()} и ${T[cd[1]].n.toLowerCase()}. Это отправная точка, а не приговор: посмотри профессии на следующей станции.`})}
+
+st.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f)f(b.dataset.v)});
+st.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.bind;if(!k)return;if(k==='fbt')S.fb.t=e.target.value;else S[k]=e.target.value});
+
+function clog(){const l=$('clog');l.innerHTML=S.chat.map(m=>`<div class="msg ${m.r==='u'?'me':'hr'}">${esc(m.t)}</div>`).join('')+(S.cBusy?'<p class="wait">Консультант печатает…</p>':'');l.scrollTop=l.scrollHeight}
+const HINTS={intro:'Отметь согласие с условиями и нажми «Начать игру».',quiz:'Отвечай честно: нет правильных и неправильных ответов, выбирай то, что ближе.',profile:'Профиль — лишь подсказка. Посмотри, какие профессии он предлагает.',prof:'Открой несколько карточек и сравни обязанности. Объясни выбор своими словами.',iv:'Используй метод STAR: ситуация, задача, действие, результат.',plan:'Цель должна быть конкретной и достижимой за 5 лет. Выбери 2–4 навыка.',result:'Сохрани результат и вернись к плану через полгода.'};
+$('cform').addEventListener('submit',async e=>{e.preventDefault();const i=$('cin'),t=i.value.trim();if(!t||S.cBusy)return;S.chat.push({r:'u',t});i.value='';S.cBusy=true;clog();
+const hist=S.chat.slice(-8).map(m=>(m.r==='u'?'Игрок: ':'Консультант: ')+m.t).join('\n');
+const r=await askText(`${RULES}\nЕсли игрок просит готовый ответ на вопрос собеседования, не давай его, а помоги наводящими вопросами.\n\n${ctx()}\n\nДиалог:\n${hist}\n\nОтветь как консультант, до 90 слов.`);
+S.chat.push({r:'a',t:r||('Сейчас ИИ недоступен, поэтому отвечу коротко. '+(/зарплат|зараба|вакан|оклад|доход/i.test(t)?'Зарплаты и вакансии я не придумываю: актуальные данные смотри на enbek.kz и hh.kz.':HINTS[S.step]))});S.cBusy=false;clog()});
+$('fab').onclick=()=>{$('consult').classList.add('open');$('cin').focus()};
+$('cx').onclick=()=>$('consult').classList.remove('open');
+
+function boot(d){if(d&&d.step&&V[d.step])S=Object.assign(blank(),d,{loading:null});S.cBusy=false;render();clog()}
+if(window.claude&&window.claude.hot){window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>S)}
+window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(boot):boot(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+}
+</script>
+</body>
+</html>

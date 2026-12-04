@@ -1,0 +1,11 @@
+node_modules/
+web/dist/
+server/web/dist/*
+!server/web/dist/.gitkeep
+bin/
+coverage/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
