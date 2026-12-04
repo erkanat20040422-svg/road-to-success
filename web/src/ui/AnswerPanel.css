@@ -1,0 +1,77 @@
+/*
+ * AnswerPanel стоит в зоне ответа (28 px) и растёт вверх. Зона ответа в DOM после диалога,
+ * у обеих z-index 1 — панель рисуется поверх диалога и сцены, GameShell не трогаем.
+ * Высота не больше 120: над панелью видно не меньше 48 px сцены.
+ */
+.ap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--u) * 120);
+  background: var(--c-paper-2);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink);
+  animation: ap-open 120ms steps(4, end);
+}
+
+/* Раскрытие снизу вверх ступеньками, как сдвиг зон у GameShell. */
+@keyframes ap-open {
+  from {
+    clip-path: inset(calc(100% - var(--u) * 28) 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Плашка с вопросом: --c-paper на --c-ink-soft 8.62:1; кольцо фокуса на тёмном — --c-accent. */
+.ap__head {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  padding: 0 calc(var(--u) * 5);
+  --focus-ring: var(--c-accent);
+}
+
+.ap__prompt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ap__line {
+  display: block;
+  height: calc(var(--u) * 12);
+  white-space: pre;
+}
+
+.ap__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--u);
+}
+
+/* Свёрнуто: полоса зоны ответа, как у пустой зоны (ink на --c-paper-2 10.84:1). */
+.ap--collapsed {
+  top: 0;
+  max-height: none;
+  box-shadow: inset 0 var(--u) 0 0 var(--c-sand);
+  animation: none;
+}
+
+.ap--collapsed .ap__head {
+  display: none;
+}
+
+.ap--collapsed .ap__body {
+  overflow: visible;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap {
+    animation: none;
+  }
+}

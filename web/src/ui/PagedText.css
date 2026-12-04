@@ -1,0 +1,57 @@
+/*
+ * PagedText: строки уже перенесены кодом (ui/text), браузер их не рвёт — white-space: pre.
+ * Нераскрытые буквы стоят на своих местах, но невидимы, поэтому слова не прыгают при печати.
+ */
+.pt {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.pt[data-actionable] {
+  cursor: pointer;
+}
+
+.pt__line {
+  display: block;
+  height: calc(var(--u) * 12);
+  overflow: hidden;
+  white-space: pre;
+}
+
+.pt__rest {
+  visibility: hidden;
+}
+
+/* ▼ — кнопка «Дальше»: клик всплывает к .pt, тот листает. Видна, когда страница допечатана. */
+.pt__next {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 6);
+  color: var(--c-ink);
+}
+
+.pt__next .mark {
+  visibility: hidden;
+}
+
+.pt__next[data-ready] .mark {
+  visibility: visible;
+  animation: pt-blink 1s steps(1, end) infinite;
+}
+
+@keyframes pt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt__next[data-ready] .mark {
+    animation: none;
+  }
+}

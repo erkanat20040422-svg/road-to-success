@@ -1,0 +1,25 @@
+<!doctype html>
+<!--
+  Dev-страница T-08: DialogBox, Choices, QuizGrid, TextInput в GameShell со сценой.
+  Открывается в `npm run dev` по адресу /dev/dialog.html. В продакшн-сборку не попадает:
+  vite build собирает только web/index.html, а этот файл никто не импортирует.
+  Параметры: ?case=long|instruction|short|longChoices|quiz|input  &side=1  &narrow=1  &typing=0  &q=1..6
+-->
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-08 · диалог и ответы (dev)</title>
+    <link
+      rel="preload"
+      href="/fonts/ark-pixel/ark-pixel-10px-proportional-latin.otf.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./dialog.tsx"></script>
+  </body>
+</html>

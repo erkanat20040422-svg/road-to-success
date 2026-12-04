@@ -1,0 +1,77 @@
+/*
+ * Сетка теста 2×3 в AnswerPanel. Размеры совпадают с константами QuizGrid.tsx.
+ * Выделенная ячейка: ink и ▶ на --c-accent-light 8.45:1.
+ */
+.qg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--u) * 2);
+}
+
+/* Колонка, а не block: кнопка центрирует содержимое по вертикали, строки ушли бы с ▶ и номера. */
+.qg__cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: var(--u);
+  color: var(--c-ink);
+  text-align: left;
+}
+
+.qg__cell[data-active] {
+  background: var(--c-accent-light);
+}
+
+.qg__cell:focus-visible {
+  outline-offset: calc(var(--u) * -1);
+}
+
+/* ▶ и номер — в начале первой строки; при 320 строки с отступом под ними, при 224 — с края. */
+.qg__prefix {
+  position: absolute;
+  top: var(--u);
+  left: var(--u);
+  display: flex;
+  height: calc(var(--u) * 12);
+}
+
+.qg__mark {
+  display: inline-flex;
+  align-items: center;
+  width: calc(var(--u) * 4);
+  margin-right: var(--u);
+  color: var(--c-ink);
+}
+
+.qg__num {
+  white-space: pre;
+}
+
+.qg__line {
+  display: block;
+  height: calc(var(--u) * 12);
+  white-space: pre;
+}
+
+.qg__line--first,
+.qg[data-hanging] .qg__line {
+  padding-left: calc(var(--u) * 16);
+}
+
+.qg[data-disabled] .qg__cell {
+  cursor: default;
+}
+
+/* «Назад» в плашке: --c-paper на --c-ink-soft, при наведении ink на --c-accent-light. */
+.qg__back {
+  flex: none;
+  height: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 4);
+  color: var(--c-paper);
+}
+
+.qg__back:hover {
+  color: var(--c-ink);
+  background: var(--c-accent-light);
+}
