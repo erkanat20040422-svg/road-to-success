@@ -1,0 +1,16 @@
+{{/* advisor_chat — прототип, форма #cform. Реплики (и советника тоже) прислал клиент, поэтому все в ёлочках. */}}
+{{- define "advisor_chat.system" -}}
+{{template "rules"}}
+{{template "advisor"}}
+Если игрок просит готовый ответ на вопрос собеседования, не давай его, а помоги наводящими вопросами.
+{{template "guard"}}
+{{- end}}
+
+{{- define "advisor_chat.user" -}}
+{{template "ctx" .}}
+
+Диалог:
+{{range .History}}{{if .Player}}Игрок{{else}}Консультант{{end}}: {{q .Text}}
+{{end}}
+Ответь как консультант, до 90 слов.
+{{- end}}
