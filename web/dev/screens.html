@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  Dev-страница T-09: окно советника, карта маршрута, итог уровня, пауза и заставка в GameShell.
+  Открывается в `npm run dev` по адресу /dev/screens.html. В продакшн-сборку не попадает:
+  vite build собирает только web/index.html, а этот файл никто не импортирует.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-09 · советник и экраны (dev)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./screens.tsx"></script>
+  </body>
+</html>

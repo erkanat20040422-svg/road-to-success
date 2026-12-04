@@ -1,0 +1,53 @@
+/*
+ * Dev-страница T-09. Переключатели живут в зонах GameShell: вкладки — в зоне ответа,
+ * варианты — в зоне диалога. Кнопки компактнее .pixel-btn, чтобы влезать в 224 px.
+ */
+.dev-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: calc(var(--u) * 2);
+  height: 100%;
+  padding: calc(var(--u) * 2) calc(var(--u) * 4);
+  overflow: hidden;
+}
+
+.dev-zone--dialog {
+  background: var(--c-paper);
+  box-shadow: inset 0 var(--u) 0 0 var(--c-ink);
+}
+
+.dev-zone--answer {
+  background: var(--c-paper-2);
+  box-shadow: inset 0 var(--u) 0 0 var(--c-sand);
+}
+
+.dev-btn {
+  height: calc(var(--u) * 14);
+  padding: calc(var(--u) * 1) calc(var(--u) * 3);
+  white-space: nowrap;
+  color: var(--c-ink);
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink);
+}
+
+.dev-btn[aria-pressed='true'] {
+  background: var(--c-accent-light);
+  box-shadow: inset 0 0 0 var(--u) var(--c-accent-dark);
+}
+
+.dev-btn:hover {
+  background: var(--c-accent-light);
+}
+
+.dev-note {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-ink-soft);
+}
+
+.dev-advisor-text {
+  margin: 0;
+}

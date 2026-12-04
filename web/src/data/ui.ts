@@ -14,6 +14,8 @@ export const ui = {
     stars: (earned: number, max: number) => `Звёзды: ${String(earned)} из ${String(max)}`,
     pause: 'Пауза',
     sound: 'Звук',
+    /** Кнопка «?»: позвать ИИ-советника вручную (T-09). */
+    help: 'Позвать ИИ-советника',
   },
   demo: {
     levelTitle: 'Охота за вакансиями',

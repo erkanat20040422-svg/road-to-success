@@ -1,0 +1,70 @@
+/*
+ * Заставка уровня (T-09): занимает весь overlay 320×180 у GameShell.
+ * «Уровень 2» — Press Start 2P 16 px (.title--lg) цвета --c-star на --c-ink: 9.71:1;
+ * название и тема — Ark Pixel на --c-ink: --c-paper 12.84:1, --c-sand 8.05:1.
+ */
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 6);
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--u) * 12);
+  color: var(--c-paper);
+  background: var(--c-ink);
+  cursor: pointer;
+}
+
+.intro:focus {
+  outline: none;
+}
+
+.intro__label {
+  color: var(--c-star);
+}
+
+.intro__topic {
+  color: var(--c-sand);
+}
+
+/* Строки по центру на целый логический px (полпикселя размыли бы буквы при k = 3).
+   Темы уровней короче 296 px и идут в одну строку. */
+.intro > * {
+  max-width: 100%;
+  width: max-content;
+  margin-left: 50%;
+  translate: -50%;
+}
+
+@supports (translate: round(down, -50%, 1px)) {
+  .intro > * {
+    translate: round(down, -50%, var(--u));
+  }
+}
+
+/* Появление ступеньками: заголовок, потом название и тема. */
+.intro[data-motion='on'] > * {
+  animation: intro-in 400ms steps(4, end) both;
+}
+
+.intro[data-motion='on'] > :nth-child(2) {
+  animation-delay: 250ms;
+}
+
+.intro[data-motion='on'] > :nth-child(3) {
+  animation-delay: 450ms;
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro[data-motion='on'] > * {
+    animation: none;
+  }
+}

@@ -174,4 +174,110 @@ describe('GameShell', () => {
       expect(opener).toHaveFocus();
     });
   });
+
+  describe('overlay', () => {
+    function Overlay() {
+      return (
+        <div role="dialog" aria-modal="true" aria-label="overlay-label">
+          <button type="button">overlay-first</button>
+          <button type="button">overlay-last</button>
+        </div>
+      );
+    }
+
+    function inertOf(container: HTMLElement, selector: string): boolean | undefined {
+      return container.querySelector<HTMLElement>(selector)?.inert;
+    }
+
+    it('поверх экрана, фон недоступен, фокус внутри', () => {
+      setViewport(1280, 720);
+      const { container } = render(<Shell sideOpen overlay={<Overlay />} />);
+
+      const overlay = container.querySelector('.gs-screen > .gs-overlay');
+      expect(overlay).not.toBeNull();
+      expect(root(container).dataset.overlay).toBe('true');
+      expect(inertOf(container, '.gs-top')).toBe(true);
+      expect(inertOf(container, '.gs-main')).toBe(true);
+      expect(inertOf(container, '.gs-side')).toBe(true);
+      expect(screen.getByText('overlay-first')).toHaveFocus();
+    });
+
+    it('без overlay фон доступен, как раньше', () => {
+      setViewport(1280, 720);
+      const { container } = render(<Shell sideOpen />);
+      expect(root(container).dataset.overlay).toBe('false');
+      expect(container.querySelector('.gs-overlay')).toBeNull();
+      expect(inertOf(container, '.gs-top')).toBe(false);
+      expect(inertOf(container, '.gs-main')).toBe(false);
+      expect(inertOf(container, '.gs-side')).toBe(false);
+    });
+
+    it('фокус, поставленный окном, не перебивается', () => {
+      setViewport(1280, 720);
+      function SelfFocus() {
+        return (
+          <div>
+            <button type="button">overlay-first</button>
+            <button
+              type="button"
+              ref={(el) => {
+                el?.focus();
+              }}
+            >
+              overlay-own
+            </button>
+          </div>
+        );
+      }
+      render(<Shell overlay={<SelfFocus />} />);
+      expect(screen.getByText('overlay-own')).toHaveFocus();
+    });
+
+    it('Tab не выходит из overlay', () => {
+      setViewport(1280, 720);
+      render(<Shell overlay={<Overlay />} />);
+      const first = screen.getByText('overlay-first');
+      const last = screen.getByText('overlay-last');
+
+      last.focus();
+      fireEvent.keyDown(last, { key: 'Tab' });
+      expect(first).toHaveFocus();
+
+      fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+      expect(last).toHaveFocus();
+    });
+
+    it('после закрытия фокус возвращается назад, фон снова доступен', () => {
+      setViewport(1280, 720);
+      const { container, rerender } = render(<Shell />);
+      const topButton = screen.getByText('top-button');
+      topButton.focus();
+
+      rerender(<Shell overlay={<Overlay />} />);
+      expect(screen.getByText('overlay-first')).toHaveFocus();
+
+      rerender(<Shell overlay={undefined} />);
+      expect(container.querySelector('.gs-overlay')).toBeNull();
+      expect(inertOf(container, '.gs-top')).toBe(false);
+      expect(inertOf(container, '.gs-main')).toBe(false);
+      expect(topButton).toHaveFocus();
+    });
+
+    it('узкое окно: советник поверх тоже недоступен, после overlay остаётся модальным', () => {
+      setViewport(800, 600);
+      const { container, rerender } = render(<Shell sideOpen />);
+      const sideFirst = screen.getByText('side-first');
+      expect(sideFirst).toHaveFocus();
+
+      rerender(<Shell sideOpen overlay={<Overlay />} />);
+      expect(inertOf(container, '.gs-modal')).toBe(true);
+      expect(screen.getByText('overlay-first')).toHaveFocus();
+
+      rerender(<Shell sideOpen />);
+      expect(inertOf(container, '.gs-modal')).toBe(false);
+      expect(inertOf(container, '.gs-top')).toBe(true);
+      expect(inertOf(container, '.gs-main')).toBe(true);
+      expect(sideFirst).toHaveFocus();
+    });
+  });
 });

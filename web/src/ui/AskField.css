@@ -1,0 +1,57 @@
+/*
+ * Поле «Спросить» в окне советника: строка 16 логических px, кнопка-стрелка 12×12 справа.
+ * Текст --c-ink на --c-white, рамка --c-ai-dark — цвет советника.
+ */
+.ask {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  height: calc(var(--u) * 16);
+}
+
+.ask__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: calc(var(--u) * 14);
+  padding: 0 calc(var(--u) * 3);
+  border: 0;
+  border-radius: 0;
+  color: var(--c-ink);
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ai-dark);
+  caret-color: var(--c-accent);
+}
+
+.ask__input::placeholder {
+  /* --c-shadow на --c-white: 6.1:1 */
+  color: var(--c-shadow);
+  opacity: 1;
+}
+
+.ask__input:focus-visible {
+  outline: var(--u) solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+.ask__input[readonly],
+.ask__input:disabled {
+  color: var(--c-shadow);
+  background: var(--c-paper-2);
+}
+
+.ask__send {
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  color: var(--c-white);
+  background: var(--c-ai-dark);
+}
+
+.ask__send:hover:not(:disabled) {
+  background: var(--c-ink-soft);
+}
+
+.ask__send:disabled {
+  color: var(--c-mute);
+  background: var(--c-paper-2);
+  cursor: default;
+}

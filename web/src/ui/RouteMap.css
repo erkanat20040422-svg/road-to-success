@@ -1,0 +1,207 @@
+/*
+ * Карта маршрута (T-09) в слоте сцены 320×96 или 224×96. Все размеры — логические px.
+ * По вертикали: герой 4–52 · плитки станций 52–64 (дорожка 56–60) · подписи 66–78 · табличка 82–94.
+ * --x — центр станции (целый, считает RouteMapLayout.ts).
+ */
+.route {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--c-sky) 0 calc(var(--u) * 38),
+    var(--c-leaf) calc(var(--u) * 38) calc(var(--u) * 42),
+    var(--c-grass) calc(var(--u) * 42)
+  );
+  /* Кольцо фокуса --c-ink: 5.99:1 на траве, 9.31:1 на небе. */
+  --focus-ring: var(--c-ink);
+}
+
+/* ── дорожка: песок, пройденная часть до героя горит ── */
+
+.route__path {
+  position: absolute;
+  top: calc(var(--u) * 56);
+  left: calc(var(--u) * var(--x0));
+  width: calc(var(--u) * (var(--x1) - var(--x0)));
+  height: calc(var(--u) * 4);
+  background: var(--c-sand);
+  box-shadow: 0 var(--u) 0 0 var(--c-grass-dark);
+}
+
+.route__path-lit {
+  display: block;
+  width: calc(var(--u) * (var(--lit) - var(--x0)));
+  height: 100%;
+  background: var(--c-star);
+}
+
+/* ── станции ── */
+
+.route__stations {
+  position: absolute;
+  inset: 0;
+}
+
+.route__station {
+  position: absolute;
+  top: calc(var(--u) * 52);
+  left: calc(var(--u) * (var(--x) - 6));
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+}
+
+.route__tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--c-ink);
+  background: var(--c-paper);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink);
+}
+
+/* Пройдена — горит: --c-ink на --c-star 9.71:1. */
+.route__station[data-status='done'] .route__tile {
+  background: var(--c-star);
+}
+
+/* Следующая: акцент, как выбранный вариант ответа. --c-ink на --c-accent-light 8.45:1. */
+.route__station[data-status='current'] .route__tile {
+  background: var(--c-accent-light);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-accent-dark),
+    0 0 0 var(--u) var(--c-white);
+}
+
+.route__station[data-status='done'] .route__tile:hover,
+.route__station[data-status='current'] .route__tile:hover {
+  background: var(--c-white);
+}
+
+/* Недоступная кнопка не ловит мышь: наведение достаётся станции и показывает её название. */
+.route__tile:disabled {
+  pointer-events: none;
+}
+
+/* Закрыта — приглушена. */
+.route__station[data-status='locked'] .route__tile {
+  color: var(--c-shadow);
+  background: var(--c-paper-2);
+  box-shadow: inset 0 0 0 var(--u) var(--c-shadow);
+  cursor: default;
+}
+
+/* «Скоро» — только контур на траве. */
+.route__station[data-status='soon'] .route__tile {
+  color: var(--c-grass-dark);
+  background: var(--c-leaf);
+  box-shadow: inset 0 0 0 var(--u) var(--c-grass-dark);
+  cursor: default;
+}
+
+/* Номер уровня в плитке и подпись под ней — по центру станции. */
+.route__digit {
+  position: absolute;
+  top: 0;
+  left: 50%;
+}
+
+.route__under {
+  position: absolute;
+  top: calc(var(--u) * 14);
+  left: 50%;
+  width: max-content;
+  white-space: nowrap;
+  /* --c-ink на --c-grass: 5.99:1. */
+  color: var(--c-ink);
+  pointer-events: none;
+}
+
+/* Звёзды уровня — на табличке 19×7, как в TopBar: --c-star 6.52:1, пустая --c-sand 5.40:1. */
+.route__stars {
+  display: flex;
+  gap: var(--u);
+  margin-top: calc(var(--u) * 2);
+  padding: var(--u);
+  background: var(--c-ink-soft);
+}
+
+.route__star {
+  display: block;
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 5);
+  color: var(--c-sand);
+}
+
+.route__star--on {
+  color: var(--c-star);
+}
+
+.route__star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* «скоро» — одна подпись под группой станций, которых ещё нет. */
+.route__soon {
+  position: absolute;
+  top: calc(var(--u) * 66);
+  left: calc(var(--u) * var(--x));
+  width: max-content;
+  white-space: nowrap;
+  color: var(--c-ink);
+  pointer-events: none;
+}
+
+/* Центр по целому логическому px: при нечётной ширине текста -50% дало бы полпикселя (размытые буквы при k = 3). */
+.route__digit,
+.route__under,
+.route__soon {
+  translate: -50%;
+}
+
+@supports (translate: round(down, -50%, 1px)) {
+  .route__digit,
+  .route__under,
+  .route__soon {
+    translate: round(down, -50%, var(--u));
+  }
+}
+
+/* ── герой: стоит на плитке; с --from идёт к ней по 1 логическому px ── */
+
+.route__hero {
+  position: absolute;
+  top: calc(var(--u) * 4);
+  left: calc(var(--u) * (var(--x) - 16));
+  pointer-events: none;
+}
+
+.route__hero[data-walk='true'] {
+  animation: route-walk var(--walk-ms) steps(var(--walk-steps), end) both;
+}
+
+@keyframes route-walk {
+  from {
+    left: calc(var(--u) * (var(--from) - 16));
+  }
+}
+
+/* Название выбранной станции. */
+.route__caption {
+  position: absolute;
+  left: calc(var(--u) * 4);
+  bottom: calc(var(--u) * 2);
+  height: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 4);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route__hero[data-walk='true'] {
+    animation: none;
+  }
+}
