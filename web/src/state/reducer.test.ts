@@ -382,8 +382,15 @@ describe('setSound', () => {
 
 describe('restart', () => {
   it('возвращает пустой прогресс из любого состояния', () => {
+    expect(run([{ type: 'restart' }], finished())).toEqual(initialProgress());
+  });
+
+  it('сохраняет настройку звука', () => {
     const p = run([{ type: 'setSound', sound: false }], finished());
-    expect(run([{ type: 'restart' }], p)).toEqual(initialProgress());
+    expect(run([{ type: 'restart' }], p)).toEqual({
+      ...initialProgress(),
+      settings: { sound: false },
+    });
   });
 });
 

@@ -193,7 +193,8 @@ export function progressReducer(state: Progress, action: ProgressAction): Progre
       if (state.settings.sound === action.sound) return state;
       return { ...state, settings: { ...state.settings, sound: action.sound } };
 
+    // Звук — настройка устройства, а не ответ игрока, поэтому переживает «Начать заново».
     case 'restart':
-      return initialProgress();
+      return { ...initialProgress(), settings: { ...state.settings } };
   }
 }

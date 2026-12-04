@@ -33,7 +33,7 @@ test-web:
 test-server: sync-data
 	cd server && go test ./...
 
-lint:
+lint: sync-data
 	npm --prefix web run lint
 	npm --prefix web run typecheck
 	cd server && test -z "$$(gofmt -l .)" && go vet ./...
