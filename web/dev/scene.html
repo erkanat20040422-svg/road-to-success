@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  Dev-страница T-10: все ассеты и Scene в ширинах 320 и 224.
+  Открывается в `npm run dev` по адресу /dev/scene.html. В продакшн-сборку не попадает:
+  vite build собирает только web/index.html, а этот файл никто не импортирует.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-10 · ассеты и сцена (dev)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./scene.tsx"></script>
+  </body>
+</html>
