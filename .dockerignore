@@ -1,0 +1,16 @@
+.git
+.claude
+**/node_modules
+web/dist
+server/web/dist/*
+!server/web/dist/.gitkeep
+server/content
+bin
+coverage
+.env
+.env.*
+!.env.example
+docs
+reference
+*.local
+.DS_Store

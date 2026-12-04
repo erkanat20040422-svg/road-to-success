@@ -8,7 +8,7 @@ dev: sync-data
 dev-web:
 	npm --prefix web run dev
 
-dev-server:
+dev-server: sync-data
 	@set -a; [ -f .env ] && . ./.env; set +a; cd server && go run .
 
 # Канон данных — shared/*.json. Сервер встраивает копию через go:embed (Go не может встроить файлы вне модуля).
@@ -22,7 +22,7 @@ build-web:
 	npm --prefix web ci
 	npm --prefix web run build
 
-build-server:
+build-server: sync-data
 	cd server && CGO_ENABLED=0 go build -o ../bin/server .
 
 test: test-web test-server
@@ -30,7 +30,7 @@ test: test-web test-server
 test-web:
 	npm --prefix web run test -- --run
 
-test-server:
+test-server: sync-data
 	cd server && go test ./...
 
 lint:

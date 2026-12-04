@@ -3,6 +3,7 @@ web/dist/
 server/web/dist/*
 !server/web/dist/.gitkeep
 bin/
+server/content/
 coverage/
 .env
 .env.*

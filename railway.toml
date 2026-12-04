@@ -1,0 +1,13 @@
+# Railway: сборка по Dockerfile, проверка здоровья по /healthz.
+# Порт Railway передаёт в $PORT, сервер его читает.
+# Переменные AI_PROVIDER, AI_API_KEY, AI_MODEL задаются в Railway → Variables.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+healthcheckPath = "/healthz"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

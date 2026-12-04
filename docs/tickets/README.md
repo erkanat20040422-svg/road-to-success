@@ -17,21 +17,21 @@
 | ID | Фаза | Тикет | Зависит от | MVP | Статус |
 | --- | --- | --- | --- | --- | --- |
 | [T-01](T-01-bootstrap.md) | 1 | Бутстрап репо: git, CLAUDE.md, Makefile, `.env.example` | — | ✓ | done |
-| [T-02](T-02-web-scaffold.md) | 1 | Фронт: Vite + React + TS strict, ESLint, Prettier, Vitest, прокси | T-01 | ✓ | in progress |
-| [T-03](T-03-server-scaffold.md) | 1 | Сервер: Go, `go:embed`, `/healthz`, раздача SPA | T-01 | ✓ | in progress |
-| T-04 | 1 | Dockerfile (node → go → distroless) + `railway.toml` | T-02, T-03 | ✓ | todo |
-| [T-05](T-05-data-extraction.md) | 3 | Перенос данных и промптов из прототипа в `shared/` и `docs/prompts.md` | T-01 | ✓ | in progress |
-| [T-06](T-06-pixel-font.md) | 2 | Пиксельный шрифт с полной кириллицей, self-host, страница проверки | T-01 | ✓ | in progress |
-| T-07 | 2 | `GameShell`: холст 320×180, целочисленный масштаб, letterbox, токены палитры, зоны экрана | T-02, T-06 | ✓ | todo |
+| [T-02](T-02-web-scaffold.md) | 1 | Фронт: Vite + React + TS strict, ESLint, Prettier, Vitest, прокси | T-01 | ✓ | done |
+| [T-03](T-03-server-scaffold.md) | 1 | Сервер: Go, `go:embed`, `/healthz`, раздача SPA | T-01 | ✓ | done |
+| [T-04](T-04-docker-railway.md) | 1 | Dockerfile (node → go → distroless) + `railway.toml` | T-02, T-03 | ✓ | done |
+| [T-05](T-05-data-extraction.md) | 3 | Перенос данных и промптов из прототипа в `shared/` и `docs/prompts.md` | T-01 | ✓ | done |
+| [T-06](T-06-pixel-font.md) | 2 | Пиксельный шрифт с полной кириллицей, self-host, страница проверки | T-01 | ✓ | done |
+| [T-07](T-07-game-shell.md) | 2 | `GameShell`: экран 320×180, целочисленный масштаб, letterbox, зоны, режим советника, `TopBar`, шрифты | T-02, T-06 | ✓ | in progress |
 | T-08 | 2 | `DialogBox` (печать по буквам, ▼), `Choices`, `QuizGrid`, `TextInput`, хоткеи | T-07 | ✓ | todo |
 | T-09 | 2 | `AdvisorPanel` + «?», `RouteMap`, `LevelResult`, `PauseMenu`, заставка уровня | T-07 | ✓ | todo |
-| T-10 | 2 | Реестр ассетов и плейсхолдеры: герой ×4, робот ×3 эмоции, NPC, фоны локаций | T-02 | ✓ | todo |
-| T-11 | 2 | Состояние: `Progress`, редьюсер, `localStorage`, «Начать заново», тесты | T-02 | ✓ | todo |
+| [T-10](T-10-assets-scene.md) | 2 | Реестр ассетов, плейсхолдеры (герой ×4, робот ×3, NPC, фоны), компонент `Scene` | T-02 | ✓ | in progress |
+| [T-11](T-11-progress-state.md) | 2 | Состояние: `Progress`, редьюсер, `localStorage`, «Начать заново», тесты | T-02 | ✓ | in progress |
 | T-12 | 2 | Движок уровней: `LevelRunner`, `StepView`, `tpl()`, `stars.ts`, демо-экран всех зон | T-08, T-09, T-11 | ✓ | todo |
 | T-13 | 3 | Старт: выбор внешности героя, экран согласия | T-10, T-12 | ✓ | todo |
 | T-14 | 3 | «Познай себя»: тест Холланда (6 вариантов, «Назад») + профиль, `holland.ts` с тестами | T-05, T-12 | ✓ | todo |
 | T-15 | 3 | Выбор профессии: доска из 3 подходящих, карточки, «почему», фолбэки | T-14 | ✓ | todo |
-| T-16 | 4 | `/api/ask`: провайдеры OpenAI и Anthropic, whitelist, валидация, лимиты сессия+IP, промпты, тесты | T-03, T-05 | ✓ | todo |
+| [T-16](T-16-api-ask.md) | 4 | `/api/ask`: провайдеры OpenAI и Anthropic, whitelist, валидация, лимиты сессия+IP, промпты, тесты | T-03, T-05 | ✓ | in progress |
 | T-17 | 4 | Клиент ИИ: `useAsk`, `X-Session-Id`, таймаут 25 с, индикатор, подключение к T-14/T-15 | T-15, T-16 | ✓ | todo |
 | T-18 | 5 | Уровень 1 «Первый контакт»: звонок + письмо из блоков, `letter_feedback` | T-12, T-17 | ✓ | todo |
 | T-19 | 5 | Уровень 5 «Большой день»: питч 60 с, портфолио 3 из 6, собеседование, `interview_eval` | T-12, T-17, T-23 | ✓ | todo |
@@ -48,7 +48,7 @@
 
 ## Волны
 
-- **Волна 1 (сейчас):** T-02, T-03, T-05, T-06 — независимые области, идут параллельно.
-- **Волна 2:** T-04 (архитектор при слиянии T-02 + T-03), T-07, T-10, T-11, T-16.
+- **Волна 1 (готова):** T-02, T-03, T-05, T-06 — независимые области, идут параллельно.
+- **Волна 2 (сейчас):** T-07, T-10, T-11, T-16; T-04 сделан архитектором при слиянии волны 1.
 - **Волна 3:** T-08, T-09 → T-12 → T-13, T-14, T-23.
 - Дальше по зависимостям; уровни 1 и 5 раньше 2–4.
