@@ -1,0 +1,52 @@
+/*
+ * TopBar 320×12. Текст --c-paper на --c-ink-soft: 8.62:1.
+ * Фокус на тёмной панели — --c-accent (3.26:1 к --c-ink-soft).
+ */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  height: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 3) 0 calc(var(--u) * 4);
+  color: var(--c-paper);
+  background: var(--c-ink-soft);
+  box-shadow: inset 0 calc(var(--u) * -1) 0 0 var(--c-ink);
+  --focus-ring: var(--c-accent);
+}
+
+.topbar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.topbar__stars {
+  display: inline-flex;
+  flex: none;
+  gap: var(--u);
+}
+
+/* Пустая звезда — контур --c-sand (5.40:1), полная — заливка --c-star (6.52:1). */
+.topbar__star {
+  display: block;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  color: var(--c-sand);
+}
+
+.topbar__star--on {
+  color: var(--c-star);
+}
+
+.topbar__buttons {
+  display: inline-flex;
+  flex: none;
+  gap: calc(var(--u) * 2);
+}
+
+.topbar__btn:hover {
+  color: var(--c-accent-light);
+  background: var(--c-ink);
+}

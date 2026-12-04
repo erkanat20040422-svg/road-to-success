@@ -1,0 +1,105 @@
+/* Сброс и типографика. Кегли только «родной × целое»: Ark Pixel 10, 20; Press Start 2P 8, 16. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Пиксели без сглаживания: картинки, сцена, иконки. */
+img,
+canvas {
+  image-rendering: pixelated;
+}
+
+svg {
+  shape-rendering: crispEdges;
+}
+
+/* Основной текст игры: Ark Pixel 10px, строка 12. */
+body {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 12);
+  color: var(--c-ink);
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-smooth: never;
+  font-synthesis: none; /* одно начертание: синтетический жирный размажет пиксели */
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+}
+
+/* Заголовки: Press Start 2P 8 (строка 10) или 16 (строка 20). */
+.title {
+  font-family: var(--font-title);
+  font-size: calc(var(--u) * 8);
+  line-height: calc(var(--u) * 10);
+}
+
+.title--lg {
+  font-size: calc(var(--u) * 16);
+  line-height: calc(var(--u) * 20);
+}
+
+/* Видимый фокус: рамка 1 логический px со смещением 1 px. Цвет — --focus-ring (tokens.css). */
+:focus-visible {
+  outline: var(--u) solid var(--focus-ring);
+  outline-offset: var(--u);
+}
+
+/* Видно только скринридеру. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

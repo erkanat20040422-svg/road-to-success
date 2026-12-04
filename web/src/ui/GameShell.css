@@ -1,0 +1,126 @@
+/*
+ * GameShell: окно = letterbox цвета --c-ink, внутри экран 320×180 логических px.
+ * Все размеры — calc(var(--u) * N), где --u = k px ставит GameShell.
+ * Зоны по вертикали: TopBar 12 · сцена 96 · диалог 44 · ответы 28.
+ */
+
+.gs-root {
+  position: fixed;
+  inset: 0;
+  /* Окно меньше 640×360 при k = 2: экран не помещается — лучше прокрутка, чем обрезка. */
+  overflow: auto;
+  background: var(--c-ink);
+  /* Типографика заново от своего --u: body считает её от --u на <html>. */
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 12);
+}
+
+.gs-screen {
+  position: absolute;
+  width: calc(var(--u) * 320);
+  height: calc(var(--u) * 180);
+  background: var(--c-paper);
+  color: var(--c-ink);
+}
+
+.gs-top {
+  position: relative;
+  z-index: 2;
+  height: calc(var(--u) * 12);
+}
+
+/* Под TopBar: сцена, диалог и ответы слева, колонка советника справа. */
+.gs-body {
+  position: relative;
+  height: calc(var(--u) * 168);
+  overflow: hidden;
+  /* Под панелью светлые поверхности: кольцо фокуса темнее, чтобы держать контраст ≥ 3:1. */
+  --focus-ring: var(--c-accent-dark);
+}
+
+.gs-main {
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--u) * 320);
+  height: 100%;
+  /* 12 шагов по 8 логических px: зоны сдвигаются ступеньками, без размытых промежуточных кадров. */
+  transition: width 200ms steps(12, end);
+}
+
+.gs-zone {
+  position: relative;
+  flex: none;
+  width: 100%;
+}
+
+.gs-scene {
+  height: calc(var(--u) * 96);
+  overflow: hidden;
+}
+
+/* Диалог выше сцены: плашка с именем говорящего заходит на её нижний край. */
+.gs-dialog {
+  z-index: 1;
+  height: calc(var(--u) * 44);
+}
+
+.gs-answer {
+  z-index: 1;
+  height: calc(var(--u) * 28);
+}
+
+.gs-side {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(var(--u) * 96);
+  height: 100%;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 200ms steps(12, end),
+    visibility 0s linear 200ms;
+}
+
+.gs-root[data-side='column'] .gs-main {
+  width: calc(var(--u) * 224);
+}
+
+.gs-root[data-side='column'] .gs-side {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 200ms steps(12, end),
+    visibility 0s;
+}
+
+/* Узкое окно: советник поверх сцены, всё остальное затемнено и недоступно. */
+.gs-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: color-mix(in srgb, var(--c-ink) 70%, transparent);
+}
+
+.gs-modal {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 30);
+  width: calc(var(--u) * 192);
+  height: calc(var(--u) * 120);
+  --focus-ring: var(--c-accent-dark);
+}
+
+.gs-modal:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-main,
+  .gs-side,
+  .gs-root[data-side='column'] .gs-side {
+    transition: none;
+  }
+}
