@@ -141,7 +141,7 @@ func TestStaticMethodNotAllowed(t *testing.T) {
 func TestUnknownAPI(t *testing.T) {
 	h := newServer(config{Logger: discardLogger()}, builtFS())
 	for _, method := range []string{http.MethodGet, http.MethodPost} {
-		for _, target := range []string{"/api/x", "/api/ask", "/api/"} {
+		for _, target := range []string{"/api/x", "/api/ask/x", "/api/"} {
 			rec := do(t, h, method, target, strings.NewReader(`{"type":"hint"}`))
 			if rec.Code != http.StatusNotFound {
 				t.Fatalf("%s %s: status = %d, want 404", method, target, rec.Code)
@@ -213,6 +213,38 @@ func TestLoadConfig(t *testing.T) {
 	}
 	if got := loadConfig(env(map[string]string{"PORT": "9000"})).Port; got != "9000" {
 		t.Errorf("PORT=9000: порт = %q, want 9000", got)
+	}
+
+	def := loadConfig(env(nil))
+	if def.RateLimitSession != 40 || def.RateLimitIP != 300 || def.TrustedProxies != 1 || len(def.Warnings) != 0 {
+		t.Errorf("по умолчанию: %+v", def)
+	}
+
+	cfg := loadConfig(env(map[string]string{
+		"AI_PROVIDER": "anthropic", "AI_API_KEY": "sk-secret", "AI_MODEL": "claude-haiku-5-5", "AI_REASONING_EFFORT": "low",
+		"RATE_LIMIT_SESSION": "10", "RATE_LIMIT_IP_PER_HOUR": "50", "TRUSTED_PROXIES": "0",
+	}))
+	if cfg.AI.Provider != "anthropic" || cfg.AI.APIKey != "sk-secret" || cfg.AI.Model != "claude-haiku-5-5" || cfg.AI.Effort != "low" {
+		t.Errorf("AI = %+v", cfg.AI)
+	}
+	if cfg.RateLimitSession != 10 || cfg.RateLimitIP != 50 || cfg.TrustedProxies != 0 {
+		t.Errorf("лимиты: %+v", cfg)
+	}
+
+	bad := loadConfig(env(map[string]string{"RATE_LIMIT_SESSION": "0", "RATE_LIMIT_IP_PER_HOUR": "много", "TRUSTED_PROXIES": "-1"}))
+	if bad.RateLimitSession != 40 || bad.RateLimitIP != 300 || bad.TrustedProxies != 1 || len(bad.Warnings) != 3 {
+		t.Errorf("мусор в окружении: %+v", bad)
+	}
+	for _, w := range bad.Warnings {
+		if strings.Contains(w, "много") {
+			t.Errorf("значение переменной попало в предупреждение: %q", w)
+		}
+	}
+}
+
+func TestEmbeddedContentLoads(t *testing.T) {
+	if _, err := defaultPrompts(); err != nil {
+		t.Fatalf("встроенные данные server/content не загрузились: %v", err)
 	}
 }
 

@@ -10,6 +10,8 @@ import (
 	"path"
 	"strings"
 	"time"
+
+	"careergame/ratelimit"
 )
 
 const frontNotBuiltMsg = "Фронт не собран: выполни make build-web или открой http://localhost:5173"
@@ -24,13 +26,43 @@ func newServer(cfg config, staticFS fs.FS) http.Handler {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", handleHealthz)
-	// T-16 добавит здесь "POST /api/ask": более точный паттерн победит "/api/".
+	mux.Handle("POST /api/ask", newAskHandler(cfg, logger))
+	mux.HandleFunc("/api/ask", handleAskMethodNotAllowed) // остальные методы — 405
 	mux.HandleFunc("/api/", handleAPINotFound)
 	// Не "GET /": такой паттерн конфликтует с "/api/" (у каждого свой более узкий признак),
 	// поэтому метод проверяет сам staticHandler.
 	mux.Handle("/", staticHandler(staticFS))
 
 	return logRequests(logger, securityHeaders(mux))
+}
+
+// newAskHandler собирает обработчик /api/ask, подставляя значения по умолчанию вместо нулей в cfg.
+func newAskHandler(cfg config, logger *slog.Logger) *askHandler {
+	builder := cfg.Prompts
+	if builder == nil {
+		builder, _ = defaultPrompts() // ошибку main уже записал в лог; nil → 503
+	}
+	timeout := cfg.AITimeout
+	if timeout <= 0 {
+		timeout = defaultAITimeout
+	}
+	perSession, perIP := cfg.RateLimitSession, cfg.RateLimitIP
+	if perSession <= 0 {
+		perSession = defaultRateSession
+	}
+	if perIP <= 0 {
+		perIP = defaultRateIPPerHour
+	}
+	return &askHandler{
+		prompts:        builder,
+		provider:       cfg.Provider,
+		limiter:        ratelimit.New(),
+		sessionRule:    ratelimit.Rule{Limit: perSession, Per: time.Hour},
+		ipRule:         ratelimit.Rule{Limit: perIP, Per: time.Hour},
+		trustedProxies: cfg.TrustedProxies,
+		timeout:        timeout,
+		logger:         logger,
+	}
 }
 
 func handleHealthz(w http.ResponseWriter, _ *http.Request) {
@@ -165,7 +197,7 @@ func (r *statusRecorder) Write(b []byte) (int, error) {
 	return r.ResponseWriter.Write(b)
 }
 
-// Unwrap нужен http.ResponseController (Flush и дедлайны пригодятся в T-16).
+// Unwrap нужен http.ResponseController (Flush и дедлайны).
 func (r *statusRecorder) Unwrap() http.ResponseWriter {
 	return r.ResponseWriter
 }
