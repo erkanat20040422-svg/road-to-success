@@ -1,0 +1,9 @@
+{
+  // Dev-страницы (web/dev): те же настройки, что у приложения. Нужен, чтобы ESLint с projectService
+  // нашёл проект для dev/*.tsx; проверка типов: npx tsc -p dev
+  "extends": "../tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../node_modules/.tmp/tsconfig.dev.tsbuildinfo"
+  },
+  "include": ["."]
+}

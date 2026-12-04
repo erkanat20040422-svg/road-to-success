@@ -1,0 +1,94 @@
+/*
+ * Сцена и спрайты (T-10). Все размеры в логических px: calc(var(--u) * N), --u ставит GameShell.
+ * --w, --h, --frames приходят из реестра ассетов инлайн-стилем; --x — доля ширины сцены, --i — номер актёра.
+ */
+
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+
+/* ── спрайт: окно размером в один кадр, лист внутри ── */
+
+.sprite {
+  display: block;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  overflow: hidden;
+}
+
+.sprite__sheet {
+  display: block;
+  width: calc(var(--u) * var(--w) * var(--frames));
+  max-width: none;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ── фон: по центру, прижат к низу; лишнее по бокам обрезается ── */
+
+.scene__bg {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--u) * var(--w) / 2);
+}
+
+/* ── персонажи: центр в --x, ноги на линии пола, целиком в кадре ── */
+
+.scene__actor {
+  --floor: 4;
+
+  position: absolute;
+  bottom: calc(var(--u) * var(--floor));
+  width: calc(var(--u) * var(--w));
+  left: clamp(
+    0px,
+    calc(var(--x) * 100% - var(--u) * var(--w) / 2),
+    calc(100% - var(--u) * var(--w))
+  );
+}
+
+/* Где умеют round(), позиция кратна логическому пикселю — спрайт не встаёт между пикселями. */
+@supports (left: round(1px, 1px)) {
+  .scene__actor {
+    left: round(
+      clamp(0px, calc(var(--x) * 100% - var(--u) * var(--w) / 2), calc(100% - var(--u) * var(--w))),
+      var(--u)
+    );
+  }
+}
+
+/* ── idle: листание кадров или покачивание на 1 px; у актёров сдвиг фазы по --i ── */
+
+.sprite[data-idle='frames'] .sprite__sheet {
+  animation: sprite-frames calc(var(--frames) * 0.8s) steps(var(--frames)) infinite;
+  animation-delay: calc(var(--i, 0) * -0.53s);
+}
+
+.sprite[data-idle='bob'] .sprite__sheet {
+  animation: sprite-bob 2.4s steps(1, end) infinite;
+  animation-delay: calc(var(--i, 0) * -0.53s);
+}
+
+@keyframes sprite-frames {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes sprite-bob {
+  50% {
+    transform: translateY(calc(var(--u) * -1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sprite[data-idle] .sprite__sheet {
+    animation: none;
+  }
+}
