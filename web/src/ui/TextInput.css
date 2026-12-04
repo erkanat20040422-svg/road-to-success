@@ -61,10 +61,13 @@
   background: var(--c-paper);
 }
 
+/* Текст ink (10.84:1): --c-warn на --c-paper-2 всего 3.44:1. Красная черта слева — 3.44:1, для знака хватает. */
 .ti__error {
   grid-area: error;
-  padding-top: calc(var(--u) * 2);
-  color: var(--c-warn);
+  margin-top: calc(var(--u) * 2);
+  padding-left: calc(var(--u) * 3);
+  color: var(--c-ink);
+  box-shadow: inset var(--u) 0 0 var(--c-warn);
 }
 
 .ti__count {

@@ -8,6 +8,7 @@ import {
   moveInGrid,
   quizCellLines,
   quizCellTextWidth,
+  quizHanging,
   quizPanelHeight,
 } from './QuizGrid';
 import { measure } from './text';
@@ -58,14 +59,20 @@ describe('тексты теста Холланда', () => {
   });
 
   it.each([224, 320])('при ширине %i строки ячеек не шире колонки', (zone) => {
+    const indent = quizHanging(zone) ? 16 : 0;
     for (const text of questions.flatMap((q) => q.texts)) {
       for (const line of quizCellLines(text, zone)) {
-        expect(measure(line.text)).toBeLessThanOrEqual(quizCellTextWidth(zone));
+        expect(measure(line.text)).toBeLessThanOrEqual(quizCellTextWidth(zone) - indent);
       }
     }
   });
 
-  it('при 224 каждый вариант — не больше 3 строк, при 320 — не больше 3', () => {
+  it('висячий отступ только при полной ширине', () => {
+    expect(quizHanging(320)).toBe(true);
+    expect(quizHanging(224)).toBe(false);
+  });
+
+  it('при 224 и при 320 каждый вариант — не больше 3 строк', () => {
     for (const text of questions.flatMap((q) => q.texts)) {
       expect(quizCellLines(text, 224).length).toBeLessThanOrEqual(3);
       expect(quizCellLines(text, 320).length).toBeLessThanOrEqual(3);

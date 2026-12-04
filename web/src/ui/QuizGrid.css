@@ -1,6 +1,6 @@
 /*
  * Сетка теста 2×3 в AnswerPanel. Размеры совпадают с константами QuizGrid.tsx.
- * Выделенная ячейка: ink на --c-accent-light 8.45:1, ▶ --c-accent-dark.
+ * Выделенная ячейка: ink и ▶ на --c-accent-light 8.45:1.
  */
 .qg {
   display: grid;
@@ -8,9 +8,12 @@
   column-gap: calc(var(--u) * 2);
 }
 
+/* Колонка, а не block: кнопка центрирует содержимое по вертикали, строки ушли бы с ▶ и номера. */
 .qg__cell {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   padding: var(--u);
   color: var(--c-ink);
   text-align: left;
@@ -24,7 +27,7 @@
   outline-offset: calc(var(--u) * -1);
 }
 
-/* ▶ и номер — в начале первой строки, остальные строки с левого края ячейки. */
+/* ▶ и номер — в начале первой строки; при 320 строки с отступом под ними, при 224 — с края. */
 .qg__prefix {
   position: absolute;
   top: var(--u);
@@ -38,7 +41,7 @@
   align-items: center;
   width: calc(var(--u) * 4);
   margin-right: var(--u);
-  color: var(--c-accent-dark);
+  color: var(--c-ink);
 }
 
 .qg__num {
@@ -51,7 +54,8 @@
   white-space: pre;
 }
 
-.qg__line--first {
+.qg__line--first,
+.qg[data-hanging] .qg__line {
   padding-left: calc(var(--u) * 16);
 }
 

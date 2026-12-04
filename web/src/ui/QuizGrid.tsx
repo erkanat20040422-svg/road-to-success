@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef } from 'react';
 import { uiControls } from '@/data/uiControls';
 import { AnswerPanel, panelPromptWidth } from './AnswerPanel';
+import { SCREEN_W } from './layout';
 import { useOptionGroup, type MoveFn } from './ChoicesGroup';
 import type { ChoiceItem } from './Choices';
 import {
@@ -22,7 +23,7 @@ export const QUIZ_GRID_CHROME = 6;
 export const QUIZ_CELL_PAD = 2;
 /** Поле тела панели сверху и снизу: 1 + 1. */
 export const QUIZ_BODY_PAD = 2;
-/** Перед первой строкой ячейки: ▶ 4, 1, «1.» 9, 2. Остальные строки — с левого края. */
+/** Место под ▶ и номер: ▶ 4, 1, «1.» 9, 2. */
 export const QUIZ_PREFIX = 16;
 /** Кнопка «Назад» в плашке: отступы 4 + 4 вокруг подписи. */
 export const QUIZ_BACK_CHROME = 8;
@@ -32,9 +33,21 @@ export function quizCellTextWidth(zoneWidth: number): number {
   return Math.floor((zoneWidth - QUIZ_GRID_CHROME) / QUIZ_COLS) - QUIZ_CELL_PAD;
 }
 
-/** Строки варианта в ячейке: первая короче на место под ▶ и номер. */
+/**
+ * Висячий отступ: все строки ячейки начинаются после ▶ и номера, как в столбце Choices.
+ * Только при полной ширине 320; при 224 так ячейки вырастают до 4 строк, поэтому там отступ
+ * только у первой строки, остальные — с левого края ячейки.
+ */
+export function quizHanging(zoneWidth: number): boolean {
+  return zoneWidth >= SCREEN_W;
+}
+
+/** Строки варианта в ячейке. */
 export function quizCellLines(text: string, zoneWidth: number): TextLine[] {
-  return layoutText(text, quizCellTextWidth(zoneWidth), QUIZ_PREFIX);
+  const width = quizCellTextWidth(zoneWidth);
+  return quizHanging(zoneWidth)
+    ? layoutText(text, width - QUIZ_PREFIX)
+    : layoutText(text, width, QUIZ_PREFIX);
 }
 
 /** Ширина кнопки «Назад» в плашке. */
@@ -120,6 +133,7 @@ export function QuizGrid({ prompt, options, onChoose, onBack, disabled = false }
       <div
         ref={groupRef}
         className="qg"
+        data-hanging={quizHanging(zone) ? '' : undefined}
         role="group"
         aria-labelledby={promptId}
         data-disabled={disabled ? '' : undefined}
