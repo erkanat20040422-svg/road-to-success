@@ -64,129 +64,140 @@
 
 ## Отчёт исполнителя
 
-**Что сделано** (ветка `claude/t-12-level-engine-71ac10`, коммиты по частям):
+### Что сделано
 
-- **Типы и логика.** `engine/types.ts` (`LevelDef`, `LevelPart`, `SceneDef`, `Step`, `ChoiceOption`, `AdvisorLine`, `MechanicProps`, `mechanicStep()`), `logic/tpl.ts` (`tpl`, `tplVars`, `tplProblems`, `lowerFirst`), `logic/stars.ts` (`starsFor`, `RATIO_RULE`, `HR_RULE`).
-- **Каркас.** `engine/GameScreen.tsx` собирает `GameShell` из заявок зон: `TopBar` (название, «Уровень N из 5», звёзды попытки, пауза, звук → `setSound`, «?»), `PauseMenu` в `overlay` (Esc — хоткей с приоритетом −10), советник в `side`. `engine/Zones.tsx` — `<Zone name>`; `engine/chrome.ts` — `useTopBar`, `useAdvisorHint`, `useAdvisorWindow`; `engine/advisor.tsx` — окно советника, «?», «Спросить» → `advisor_chat` (история 6 реплик в памяти).
-- **Уровень.** `engine/LevelRunner.tsx` + `engine/StepView.tsx`: заставка → вступление → части и шаги `line`, `choice`, `input`, `mechanic`, `ai` → звёзды → `completeLevel` → итог (по T-09) → «Дальше» / «Сыграть ещё раз». `engine/levelCheck.ts` — `checkLevel(def)` для тестов данных уровней.
-- **Маршрут.** `engine/StageRouter.tsx` (этап `progress.stage` или карта), `engine/MapScreen.tsx` (`RouteMap`, «Следующая станция: …», «В путь»), `stages/registry.ts` (`STAGES`, `IMPLEMENTED`, `implementedStages()`), `stages/StageStub.tsx` + `stages/stub.ts` (заглушка, только dev), `data/levels/index.ts` (`LEVELS`, пустой).
-- **App.** `ProgressProvider` → `AiPortContext` (`offlineAiPort`) → `Game` (`GameScreen` + `StageRouter`). Демо зон T-07 и индикатор сервера убраны.
-- **Точечно.** `GameShell`: проп `sideModal` (п. 9) + тест. `styles/base.css`: `.center-px` / `.center-px-at` (п. 10), на них переведены `LevelIntro`, `LevelResult`, `PauseMenu`, `RouteMap`. `noInlineText` — весь `src`.
-- **Демо.** `web/dev/level.html` (+ `level.tsx`, `level.data.ts`, `level.pick.tsx` — механика «выбери N», `level.css`).
-- **Тесты:** 570 в вебе. Новые файлы: `tpl.test.ts`, `stars.test.ts`, `LevelRunner.test.tsx` (демо-уровень: `checkLevel`, верный и неверный выбор, объяснение советника, ввод + ИИ через офлайн-порт и порт с задержкой, механика, очки → звёзды → `completeLevel`, итог, переигрывание, «?», пауза Esc / «Карта» / рестарт, фокус советника), `StageRouter.test.tsx` (этап по `progress.stage`, экран из реестра, уровень из реестра, заглушка, прод без заглушек, `IMPLEMENTED`, вход), `app/Game.test.tsx` (все заглушки от старта до финала, итог → карта → заставка → уровень, пауза, «?» этапа, звук), `App.test.tsx`.
+Ветка `claude/t-12-level-engine-71ac10`, коммиты по частям.
+
+- **Типы и логика:** `engine/types.ts` (`LevelDef`, `Step`, `MechanicProps`, `mechanicStep()`), `logic/tpl.ts`, `logic/stars.ts` (`starsFor`, `RATIO_RULE`, `HR_RULE`).
+- **Каркас:** `engine/GameScreen.tsx` — `GameShell` из заявок зон: `TopBar` (название, «Уровень N из 5», звёзды, пауза, «?»), `PauseMenu` по Esc, советник в `side`. `engine/Zones.tsx`, `engine/chrome.ts` (`useTopBar`, `useAdvisorHint`, `useAdvisorWindow`), `engine/advisor.tsx` («?», «Спросить» → `advisor_chat`).
+- **Уровень:** `engine/LevelRunner.tsx` + `StepView.tsx` — заставка → вступление → шаги `line`, `choice`, `input`, `mechanic`, `ai` → звёзды → `completeLevel` → итог → «Дальше» / «Сыграть ещё раз». `engine/levelCheck.ts` — `checkLevel(def)` для тестов данных.
+- **Маршрут:** `engine/StageRouter.tsx`, `engine/MapScreen.tsx`, `stages/registry.ts` (`STAGES`), `stages/StageStub.tsx` (заглушка, только dev), `data/levels/index.ts` (`LEVELS`, пустой).
+- **App:** `ProgressProvider` → `AiPortContext` (`offlineAiPort`) → `Game`. Демо T-07 убрано.
+- **Точечно:** `GameShell.sideModal` (п. 9); `noInlineText` на весь `src`; `TopBar` и `PauseMenu` без звука, если не переданы `soundOn`/`sound` и `onToggleSound`.
+- **Демо:** `web/dev/level.html` — две части, все виды шагов, механика «выбери N» (`web/dev/level.pick.tsx`).
+- **Тесты:** `tpl`, `stars`, `LevelRunner` (демо-уровень), `StageRouter`, `app/Game` (все заглушки от старта до финала, переходы, пауза, «?», звука нет), `App`.
 
 ### API для авторов этапов и уровней
 
-**Уровень — данные `LevelDef`** (`data/levels/levelN.ts`, тексты прямо в данных):
+**Уровень** — данные `LevelDef` в `data/levels/levelN.ts`:
 
 ```ts
-import { mechanicStep, type LevelDef } from '@/engine/types';
-import { RATIO_RULE } from '@/logic/stars';
-
 export const level1: LevelDef = {
-  id: 'level1',                       // название и номер — из data/stages.ts
-  speakers: { secretary: 'Секретарь' }, // плашки; hero («Ты»), advisor, narrator (без плашки) — общие
-  intro: [{ text: 'Сегодня — первый звонок в {company}.' }, { text: '...', mood: 'hint' }],
-  parts: [{
-    id: 'call',
-    scene: { bg: 'bg-desk-phone', actors: [
-      { who: 'hero', sprite: 'hero-1', x: 0.3 },       // спрайт героя подменит движок (hero.look)
-      { who: 'secretary', sprite: 'npc-secretary', x: 0.72 },
-    ] },
-    steps: [
-      { kind: 'line', speaker: 'secretary', text: 'Компания «{company}», слушаю.' },
-      { kind: 'choice', id: 'greet', prompt: 'Как начать?', replyBy: 'secretary', hint: 'Подсказка «?»',
-        options: [
-          { text: 'Здравствуйте! …', correct: true, reply: 'Соединяю.' },
-          { text: 'Алло?', correct: false, reply: '…', advisor: { text: 'Почему это ошибка' } },
-        ] },
-      { kind: 'input', id: 'pitch', prompt: '…', minWords: 5, maxChars: 300,
-        ai: ({ progress, answer }) => ({ type: 'pitch_feedback',
-          data: { professionId: progress.professionId, pitch: answer },
-          fallback: () => fallbackText }) },               // окно советника, игрок идёт дальше
-      mechanicStep({ id: 'letter', prompt: 'Собери письмо', component: Letter, config: { slots } }),
-      { kind: 'ai', id: 'feedback', request: ({ progress, answers }) => ({ type: 'letter_feedback',
-          data: { …, letter: answers.letter }, fallback: () => '…' }) },
-    ],
-  }],
-  stars: RATIO_RULE,                                    // или HR_RULE (уровень 5)
+  id: 'level1', // название и номер — из data/stages.ts
+  speakers: { secretary: 'Секретарь' }, // hero, advisor, narrator — общие
+  intro: [{ text: 'Первый звонок в {company}.' }],
+  parts: [
+    {
+      id: 'call',
+      scene: {
+        bg: 'bg-desk-phone',
+        actors: [
+          { who: 'hero', sprite: 'hero-1', x: 0.3 }, // спрайт героя движок берёт из hero.look
+          { who: 'secretary', sprite: 'npc-secretary', x: 0.72 },
+        ],
+      },
+      steps: [
+        {
+          kind: 'line',
+          speaker: 'secretary',
+          text: 'Компания «{company}», слушаю.',
+        },
+        {
+          kind: 'choice',
+          id: 'greet',
+          prompt: 'Как начать?',
+          replyBy: 'secretary',
+          hint: '…',
+          options: [
+            { text: 'Здравствуйте! …', correct: true, reply: 'Соединяю.' },
+            {
+              text: 'Алло?',
+              correct: false,
+              reply: '…',
+              advisor: { text: 'Почему это ошибка' },
+            },
+          ],
+        },
+        {
+          kind: 'input',
+          id: 'pitch',
+          prompt: '…',
+          minWords: 5,
+          ai: ({ progress, answer }) => ({
+            type: 'pitch_feedback',
+            data: { professionId: progress.professionId, pitch: answer },
+            fallback: () => '…',
+          }),
+        },
+        mechanicStep({
+          id: 'letter',
+          prompt: '…',
+          component: Letter,
+          config: { slots },
+        }),
+        {
+          kind: 'ai',
+          id: 'feedback',
+          request: ({ answers }) => ({
+            type: 'letter_feedback',
+            data: { letter: answers.letter },
+            fallback: () => '…',
+          }),
+        },
+      ],
+    },
+  ],
+  stars: RATIO_RULE, // или HR_RULE (уровень 5)
   result: { advisor: { 1: '…', 2: '…', 3: '…' } },
 };
 ```
 
-- Подстановки `{profession}`, `{professionLower}`, `{company}` — во всех текстах. Неизвестная или пустая — ошибка в dev и в тестах.
-- Очки: верный `choice` = 1 из 1; механика сообщает `{ score, max }`. Сумма идёт в `starsFor`. `line`, `input`, `ai` очков не дают. Ответы шагов — в `levels[id].answers[stepId]` (`choice` — индекс варианта, `input` — текст, механика — её `answers`, `ai` — текст ответа).
-- **Шаг `ai` и `input.ai`:** `request(ctx)` получает `{ progress, answers, answer?, tpl }` и возвращает `{ type, data, fallback, speaker?, mood? }`. `speaker` не задан или `'advisor'` — ответ в окне советника, пока ждём — «советник думает», игрок идёт дальше сам. Другой говорящий (HR в `hr_reaction`) — «...» в диалоге, потом его реплика, «дальше» по ▼. Сбой ИИ → `fallback()`, игра идёт дальше (контракт `AiPort`).
-- **Проверка данных — в тесте уровня:** `expect(checkLevel(level1)).toEqual([])`. Ловит опечатки в подстановках, неизвестных говорящих, 2–4 варианта и хотя бы один верный, неверный вариант без объяснения советника, варианты длиннее 2 строк при 224 (профессия — самая длинная из `professions.json`), глифы, которых нет в шрифте, и вопрос `choice`, совпадающий с предыдущей репликой (`DialogBox` не перепечатает тот же текст, варианты не включатся).
-- **Регистрация:** строка в `data/levels/index.ts`: `export const LEVELS: LevelRegistry = { level1 };`. Уровень сразу горит на карте (в проде), `LevelRunner` играет его вместо заглушки.
+- Подстановки `{profession}`, `{professionLower}`, `{company}`; неизвестная — ошибка.
+- Очки: верный `choice` — 1 из 1, механика — свои `{ score, max }`. Ответы — в `levels[id].answers[stepId]`.
+- **Шаг `ai`** (и `input.ai`): `request({ progress, answers, answer?, tpl })` → `{ type, data, fallback, speaker?, mood? }`. Без `speaker` ответ идёт в окно советника, игрок не ждёт. С `speaker` (например, HR) — «...» в диалоге, затем реплика. Сбой ИИ → `fallback()`.
+- **Проверка данных** в тесте уровня: `expect(checkLevel(level1)).toEqual([])` (подстановки, говорящие, варианты 2–4 с верным и объяснением к неверным, длина вариантов, глифы шрифта).
+- **Регистрация:** `export const LEVELS: LevelRegistry = { level1 };` в `data/levels/index.ts`.
 
-**Механика** — компонент `(props: MechanicProps<Config>)` рядом с уровнем (`web/src/mechanics/…`):
+**Механика** — компонент `(props: MechanicProps<Config>)`:
 
 ```tsx
-export function Letter({ config, prompt, tpl, Zone, advisor, progress, onDone }: MechanicProps<LetterConfig>) {
+function Letter({ config, prompt, tpl, Zone, advisor, onDone }: MechanicProps<LetterConfig>) {
   return (
     <>
-      <Zone name="scene"><LetterBoard … /></Zone>   {/* перекрывает сцену части */}
+      <Zone name="scene"><LetterBoard … /></Zone>
       <Zone name="dialog"><DialogBox text={prompt ?? ''} … /></Zone>
-      <Zone name="answer"><Choices … onChoose={…} /></Zone>
+      <Zone name="answer"><Choices … /></Zone>
     </>
   );
-  // ошибка: advisor.say({ text: tpl('…'), mood: 'hint' }, { auto: true })
-  // конец: onDone({ score, max, answers, hrScores? })
+  // ошибка: advisor.say({ text: tpl('…') }, { auto: true }); конец: onDone({ score, max, answers })
 }
 ```
 
-- `Zone` рендерит детей в слот `GameShell` (`scene`, `dialog`, `answer`, `side`, `overlay`). Механика перекрывает то, что рисует движок (у движка `<Zone fallback>`). Чего механика не заняла, остаётся от движка: сцена части и `prompt` шага в диалоге.
-- **Важно:** содержимое `Zone` рендерится внутри `GameShell`, а не там, где стоит `<Zone>`. Контексты `GameShell` (`useLayout`, `useZoneWidth`, его Esc и Tab в окнах) доступны, а свои контексты механики, объявленные над `<Zone>`, — нет. Состояние передавайте пропсами. Хуки и состояние живут в самой механике как обычно.
-- `onDone` второй раз движок игнорирует. Подсказка «?» к механике — поле `hint` шага или `useAdvisorHint(text)` изнутри (перекрывает шаг).
-- Пример — `web/dev/level.pick.tsx` (`PickN`: доска на сцене, счётчик в диалоге, варианты в ответе, объяснения советника).
+- `Zone` (`scene`, `dialog`, `answer`, `side`, `overlay`) перекрывает то, что рисует движок; незанятые зоны остаются от движка.
+- Содержимое `Zone` рендерится внутри `GameShell`: его контексты доступны, а контексты, объявленные над `<Zone>`, — нет. Состояние передавайте пропсами.
+- Пример — `PickN` в `web/dev/level.pick.tsx`.
 
-**Этап** (T-13, T-14, T-15, T-24, T-25) — компонент `(props: StageProps)` в `web/src/stages/`:
-
-- `{ stage, onDone }`. Экран пишет данные в прогресс (`useProgress().dispatch`), затем `onDone()` → карта. Зоны — тот же `<Zone>` из `@/engine/Zones`.
-- `useTopBar({ title })` — свой заголовок (без него — название этапа); `useAdvisor()` — `say`, `think`, `close`; `useAdvisorHint(text)` — «?»; `useAdvisorWindow()` — советник окном и на широком экране (тест Холланда, п. 9).
-- **Регистрация:** строка в `stages/registry.ts`: `export const STAGES: StageRegistry = { start: StartScreen };`.
-
-**Тексты движка** — `data/uiGame.ts`. Подсказки «?» этапов — `engine/hints.ts` (`STAGE_HINTS` пустой, заглушка `uiGame.advisor.hintStub`), заготовка «Спросить» — `uiGame.advisor.chatStub`: T-17 подставит свои при слиянии.
+**Этап** — компонент `({ stage, onDone }: StageProps)` в `web/src/stages/`: пишет в прогресс, затем `onDone()` → карта. Зоны — `<Zone>` из `@/engine/Zones`. Хуки: `useTopBar({ title })`, `useAdvisor()` (`say`, `think`, `close`), `useAdvisorHint(text)` для «?», `useAdvisorWindow()` — советник окном (п. 9). **Регистрация:** `export const STAGES: StageRegistry = { start: StartScreen };` в `stages/registry.ts`.
 
 ### Как проверить
 
-- `make lint`, `make test`, `make build` — зелёные (web: 570 тестов; Go без изменений).
-- `make dev` → http://localhost:5173/dev/level.html — демо-уровень. `?ai=slow` — ИИ отвечает через 1,5 с, `?p=dev` — другая профессия. «Дальше» на итоге, «Карта» и «Начать заново» в паузе начинают демо сначала.
-- http://localhost:5173/ — игра: в dev все этапы — заглушки «Этап в разработке», «Дальше» отмечает этап пройденным.
+- `make lint`, `make test`, `make build`.
+- `make dev` → http://localhost:5173/dev/level.html — демо-уровень; `?ai=slow` — ИИ отвечает через 1,5 с.
+- http://localhost:5173/ — игра; в dev все этапы — заглушки, «Дальше» отмечает этап пройденным.
 
-**Проверено в preview** (встроенный браузер, dev-сервер Vite):
+Проверено в preview: демо пройдено мышью и только клавиатурой на 1280×720 и 800×600, в том числе с `?ai=slow`; главная — все заглушки от «Старта» до «Финала» с клавиатуры, карта показывает пройденные станции и звёзды; пауза → «Карта» и «Начать заново» работают. После снятия звука: в `TopBar` только пауза и «?», в паузе три пункта.
 
-- **Демо, 1280×720, только клавиатура.** Заставка → Enter. Вступление советника: фокус на ▼ в окне, Enter листает, на последней фразе — фокус на «Понятно», Enter закрывает. Enter — реплика секретаря, «1»/«2» — варианты; неверный вариант: реплика секретаря в диалоге и объяснение советника в колонке. Ряд «Да / Нет» — «1». Шаг ввода: фокус в поле сам, текст + Enter → отзыв советника в колонке, фокус не украден. Часть 2 (кафе): механика — доска «Мои вопросы» на сцене, счётчик «(1 из 2)» в диалоге, варианты в ответе. Шаг `ai` — ответ специалиста в диалоге. Итог 3★, «2» → «Сыграть ещё раз» → заставка, окно советника закрыто.
-- **Демо, 800×600, мышь** (k = 2, советник — окно поверх): неверные варианты, объяснения советника окном, «Коротковато: напиши хотя бы 5 слов.» на 2 словах, поле раскрывается над диалогом, итог 1★.
-- **Демо, 800×600, только клавиатура:** до итога 3★, «1» → «Дальше» → демо сначала. В окне поверх фокус — на ▼, затем «Понятно» (или крестик, если окно открылось, пока игрок печатал).
-- **Демо, 1280×720, мышь, `?ai=slow`:** поле занято («Отправить» неактивна), колонка советника «думает», затем «Модель: …». Шаг `ai` специалиста: «...», затем ответ модели.
-- **Главная, 1280×720, клавиатура «1»:** «Старт» (без карты перед ним) → карта «Следующая станция: Познай себя» → … → «Финал». На карте пройденные станции горят, под уровнями мини-звёзды, герой у текущей. В `localStorage`: `stage: final`, тест 6 ответов, профессия, обоснование, 5 уровней, план.
-- **Главная, 800×600, мышь:** Esc → пауза; «Карта» → карта; «Начать заново» → подтверждение → «Старт», прогресс сброшен.
+### Отклонения
 
-### Отклонения и решения
-
-1. **Схема шагов.** `id` у `line` необязателен, у остальных обязателен (ключ ответов). `choice.replyBy` — кто говорит `reply` (по умолчанию `speaker`). `input`: `speaker?`, `placeholder?`, `tooShort?` (по умолчанию общие из `uiGame`). `ai`: `wait?` — реплика в диалоге, пока советник думает. `hint?` у любого шага — подсказка «?».
-2. **`timerSec` у `input` не сделан.** Питч с таймером (T-19) — механика: внутри можно взять `TextInput`. Если таймер нужен в движке — скажите, добавлю.
-3. **Механика в шаге:** `mechanicStep({ id, prompt, component, config })` проверяет, что `config` подходит компоненту, и хранит `component: object`, `config: unknown`, `render(runtime)`. Так нет общего реестра механик и нет `any` (`ComponentType<Props<C>>` не сводится к общему типу из-за `propTypes`).
-4. **`LevelDef.speakers`** — имена на плашке; `hero`, `advisor`, `narrator` — общие. Нет `order`, `title`, `topic` — они в `data/stages.ts` (как сказано в п. 1).
-5. **Звёзды.** `MechanicResult.hrScores` — оценки HR 1–5 для `hrAverage`. Без оценок `hrAverage` считает среднее как `1 + 4 × доля`. Уровень без очков (`max = 0`) — доля 1, 3★.
-6. **Zones — не порталы, а «заявки»:** `<Zone>` отдаёт детей в `GameScreen`, тот рисует верхнюю заявку в слоте `GameShell`. С порталами Esc и Tab внутри окна советника и `overlay` не доходили бы до обработчиков `GameShell` (React-события идут по дереву компонентов), а `useLayout` не работал бы в слотах. Цена — контексты между `GameScreen` и `<Zone>` содержимому не видны (см. API).
-7. **`GameShell.sideModal`** включает тот же режим, что узкий экран: `useLayout().narrow === true`. Поведение без пропа не менялось.
-8. **`noInlineText`** вырезает строковые аргументы `new XxxError(…)` и `console.x(…)` (сообщения для разработчика) и не проверяет `state/testing.ts` (помощник тестов T-11 с кириллицей).
-9. **Вход в игру.** Если этап `progress.stage` уже пройден (игрок закрыл вкладку на карте или на итоге) — карта, иначе экран этапа. После «Старта» — карта; «Старт» на карте не стоит, герой выходит к «Познай себя».
-10. **Прод.** Этап без экрана — карта: заглушек нет, станции «скоро». Сейчас, пока нет ни одного экрана, прод-сборка открывает карту, где всё «скоро», и текст «Новых станций пока нет…».
-11. **Заглушка уровня** завершает его с 1★ (`score 0`, `max 0`). Заглушка финала ничего не пишет (финал не завершается) и ведёт на карту.
-12. **Фокус.** Советник, открытый сам с несколькими фразами, ставит фокус на ▼ (Enter листает), на последней — на «Понятно» (как в T-09). Раньше Enter на «Понятно» закрывал окно после первой фразы. Поле ввода шага получает фокус само, если фокус ни у кого. Советник, открытый сам, пока игрок печатает, фокус не берёт.
-13. **`{company}`** — проп `company` у `StageRouter` и `LevelRunner`. Сейчас его никто не передаёт: T-23 подключит контент кластера в `app/Game.tsx`. До этого уровень с `{company}` упадёт в dev с `TplError` — это ожидаемо.
-14. **Убрано из `app/`:** `DemoZones.tsx`, `App.css`, `useServerStatus.ts`, `health.ts` (демо T-07). Тексты `ui.demo` и `ui.server` в `data/ui.ts` больше не используются — файл не из моей области, оставил.
-15. **Помимо области «только типы и пустой реестр»** в `data/levels/` лежит `check.ts` — образец длинного названия компании для `checkLevel` (кириллица — только в данных).
-16. **Помощники тестов:** `engine/testing.ts` (хранилище в памяти, прогресс «уровни открыты», порт с задержкой — его же берёт демо) и `engine/testingDom.tsx` (без анимаций, текст диалога, варианты по тексту).
-
-**Замечено, не трогал (чужие области):**
-
-- `AnswerPanel` (T-08) растёт по числу вариантов: при трёх однострочных вариантах над панелью видна первая строка диалога с тем же вопросом, что в заголовке панели.
-- Текст заглушки «…«Дальше» отметит этап пройденным» не подходит финалу (финал не проходится) — заглушка только для dev.
+1. **Изменение объёма от заказчика:** звука нет — в игре нет кнопки «звук» и пункта «Звук» (`settings.sound` в прогрессе не тронут). П. 10 (класс «центр по целому px») не делался.
+2. **`timerSec` у `input` нет:** таймер питча (T-19) — внутри механики. Нужен в движке — добавлю.
+3. **Схема шагов шире архитектуры:** `replyBy`, `hint`, `wait`, `placeholder`, `tooShort`, `speaker`/`mood` у ИИ; механика — через `mechanicStep()` (без реестра механик и без `any`); `order`/`title`/`topic` уровня — в `data/stages.ts`.
+4. **Звёзды:** уровень без очков (`max = 0`) — 3★; для `HR_RULE` механика передаёт `hrScores`.
+5. **Zones — заявки, а не порталы:** так Esc, Tab и `useLayout` работают внутри слотов.
+6. **`{company}` пока никто не передаёт** (проп `company` у `StageRouter`): подключит T-23; до этого уровень с `{company}` падает в dev.
+7. **Прод:** этап без экрана — карта со станциями «скоро»; заглушки только в dev.
+8. **Фокус:** советник с несколькими фразами — фокус на ▼, затем на «Понятно»; поле ввода получает фокус, если он ни у кого.
+9. **Тексты `ui.demo` и `ui.server`** в `data/ui.ts` больше не используются (файл не из моей области).
 
 ## Правило про браузер
 
