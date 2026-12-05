@@ -16,6 +16,7 @@ import {
 } from '@/engine/testingDom';
 import { fallbackPlan } from '@/logic/fallbacks';
 import { ProgressProvider } from '@/state';
+import { PlanScreen } from './PlanScreen';
 
 const PROFESSION = 'dev';
 const squash = (text: string) => text.replace(/\s+/g, '');
@@ -29,7 +30,7 @@ function renderPlan() {
   );
   render(
     <ProgressProvider storage={storageWith(progress)}>
-      <Game dev levels={{}} />
+      <Game dev levels={{}} stages={{ plan: PlanScreen }} />
       <ProgressProbe onProgress={seen} />
     </ProgressProvider>,
   );
@@ -115,7 +116,7 @@ describe('PlanScreen', () => {
 
     const pages = readPlan();
     expect(pages.join('\n')).toContain(plan.steps[0]?.title ?? '?');
-    expect(pages.join('\n')).toContain(`${planTexts.show.firstStep(plan.first_step)}`);
+    expect(pages.join('\n')).toContain(planTexts.show.firstStep(plan.first_step));
     expect(onMap()).toBe(false);
 
     fireEvent.click(option(planTexts.after.next, within(afterPlan() ?? document.body)));

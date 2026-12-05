@@ -1,0 +1,75 @@
+/*
+ * Карьерный паспорт в сцене 320×96 (224×96 при открытом советнике): вершина горы фоном,
+ * карточка .frame по центру. Портрет 32×48 слева, справа заголовок, код и профессия,
+ * звёзды по уровням — строкой во всю ширину карточки.
+ */
+.passport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.passport__card {
+  position: absolute;
+  top: calc(var(--u) * 4);
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 32) minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  column-gap: calc(var(--u) * 6);
+  width: min(calc(100% - var(--u) * 8), calc(var(--u) * 260));
+  max-height: calc(100% - var(--u) * 8);
+  padding: calc(var(--u) * 5) calc(var(--u) * 6);
+  overflow: hidden;
+}
+
+.passport__photo {
+  grid-row: 1 / span 3;
+  align-self: start;
+  background: var(--c-paper-2);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink);
+}
+
+.passport__title {
+  margin: 0 0 calc(var(--u) * 2);
+  color: var(--c-accent-dark);
+}
+
+.passport__row {
+  margin: 0;
+}
+
+.passport__stars {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--u) * 6);
+  margin: calc(var(--u) * 2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passport__level {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+
+.passport__level-stars {
+  display: inline-flex;
+  gap: var(--u);
+}
+
+/* Звёзды TopBar на бумаге: пустая — контур --c-shadow (5.3:1 на --c-paper), полная — --c-star с тёмной кромкой. */
+.passport__level-stars .topbar__star {
+  display: block;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  color: var(--c-shadow);
+}
+
+.passport__level-stars .topbar__star--on {
+  color: var(--c-star);
+  filter: drop-shadow(0 var(--u) 0 var(--c-wood));
+}
