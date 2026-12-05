@@ -1,0 +1,34 @@
+/*
+ * Карточка вакансии на сцене (T-21): во всю зону сцены 320×96, как лист письма уровня 1.
+ * Строки по 12 px переносит код (cardLines): 3 + 7 × 12 = 87 из 96.
+ */
+.vcard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--u) * 3) calc(var(--u) * 5);
+  overflow: hidden;
+  color: var(--c-ink);
+}
+
+.vcard__line {
+  display: block;
+  height: calc(var(--u) * 12);
+  white-space: pre;
+}
+
+/* Источник; --c-shadow на --c-paper 5.2:1. */
+.vcard__line--source {
+  color: var(--c-shadow);
+}
+
+/* Заголовок вакансии; --c-accent-dark на --c-paper 4.7:1. */
+.vcard__line--title {
+  color: var(--c-accent-dark);
+}
+
+/* Работодатель; --c-ink-soft на --c-paper. */
+.vcard__line--employer {
+  color: var(--c-ink-soft);
+}
