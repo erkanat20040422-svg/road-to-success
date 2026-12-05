@@ -1,0 +1,13 @@
+// Реестр уровней: LevelId → LevelDef. Уровни добавляют T-18…T-22: файл levelN.ts с данными
+// и строка здесь. Есть в реестре — уровень играется и горит на карте; нет — «скоро».
+//
+//   import { level1 } from './level1';
+//   export const LEVELS: LevelRegistry = { level1 };
+import type { LevelDef } from '@/engine/types';
+import type { LevelId } from '@/state';
+
+export type { LevelDef, LevelPart, Step } from '@/engine/types';
+
+export type LevelRegistry = Readonly<Partial<Record<LevelId, LevelDef>>>;
+
+export const LEVELS: LevelRegistry = {};

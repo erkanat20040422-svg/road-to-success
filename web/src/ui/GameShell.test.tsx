@@ -120,6 +120,39 @@ describe('GameShell', () => {
     });
   });
 
+  describe('sideModal: советник окном и на широком экране (T-12)', () => {
+    it('окно поверх сцены, колонки нет, зоны остаются 320', () => {
+      setViewport(1280, 720);
+      const { container } = render(<Shell sideOpen sideModal />);
+
+      expect(root(container).dataset.side).toBe('modal');
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'side-label' })).toHaveAttribute(
+        'aria-modal',
+        'true',
+      );
+      expect(screen.getByText('side-first')).toHaveFocus();
+      // useLayout: «советник окном» — ширина зон 320, а не 224.
+      expect(probe()).toEqual({ k: 4, narrow: true, sideOpen: true });
+    });
+
+    it('Esc закрывает, как на узком экране', () => {
+      setViewport(1280, 720);
+      const onSideClose = vi.fn();
+      render(<Shell sideOpen sideModal onSideClose={onSideClose} />);
+      fireEvent.keyDown(screen.getByText('side-first'), { key: 'Escape' });
+      expect(onSideClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('без sideModal поведение прежнее: колонка', () => {
+      setViewport(1280, 720);
+      const { container, rerender } = render(<Shell sideOpen sideModal />);
+      rerender(<Shell sideOpen sideModal={false} />);
+      expect(root(container).dataset.side).toBe('column');
+      expect(probe()).toEqual({ k: 4, narrow: false, sideOpen: true });
+    });
+  });
+
   describe('узкое окно (< 900 px)', () => {
     it('советник — модальное окно поверх, фокус внутри', () => {
       setViewport(800, 600);

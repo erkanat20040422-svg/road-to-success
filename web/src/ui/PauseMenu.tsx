@@ -3,11 +3,12 @@ import { uiScreens } from '@/data/uiScreens';
 import './PauseMenu.css';
 
 export interface PauseMenuProps {
-  /** Звук включён: подпись «Звук: вкл/выкл» и aria-pressed. */
-  sound: boolean;
+  /** Звук включён: подпись «Звук: вкл/выкл» и aria-pressed. Пункт есть, только если переданы
+   *  sound и onToggleSound (в игре звука нет — не передаются). */
+  sound?: boolean;
   /** «Продолжить» и Esc. */
   onResume: () => void;
-  onToggleSound: () => void;
+  onToggleSound?: () => void;
   /** «Карта». */
   onMap: () => void;
   /** «Да, начать заново» на шаге подтверждения: стереть прогресс. */
@@ -92,14 +93,16 @@ export function PauseMenu({ sound, onResume, onToggleSound, onMap, onRestart }: 
           <button ref={resumeRef} type="button" className="pixel-btn pause__btn" onClick={onResume}>
             <span className="pause__label">{uiScreens.pause.resume}</span>
           </button>
-          <button
-            type="button"
-            className="pixel-btn pause__btn"
-            aria-pressed={sound}
-            onClick={onToggleSound}
-          >
-            <span className="pause__label">{uiScreens.pause.sound(sound)}</span>
-          </button>
+          {sound !== undefined && onToggleSound && (
+            <button
+              type="button"
+              className="pixel-btn pause__btn"
+              aria-pressed={sound}
+              onClick={onToggleSound}
+            >
+              <span className="pause__label">{uiScreens.pause.sound(sound)}</span>
+            </button>
+          )}
           <button type="button" className="pixel-btn pause__btn" onClick={onMap}>
             <span className="pause__label">{uiScreens.pause.map}</span>
           </button>
