@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEMO_COMPANY, DEMO_FALLBACK, demoAiAnswer, demoLevel } from '../../dev/level.data';
 import { AiPortContext, offlineAiPort, type AiPort } from '@/ai/port';
@@ -7,33 +6,19 @@ import { ui } from '@/data/ui';
 import { uiControls } from '@/data/uiControls';
 import { uiGame } from '@/data/uiGame';
 import { uiScreens } from '@/data/uiScreens';
-import { ProgressProvider, useProgress, type Progress } from '@/state';
+import { ProgressProvider, type Progress } from '@/state';
 import { GameScreen } from './GameScreen';
 import { LevelRunner } from './LevelRunner';
 import { checkLevel } from './levelCheck';
 import { delayedAiPort, readyForLevels, storageWith } from './testing';
-
-// Без анимаций: текст печатается сразу, onTyped — сразу (так же у игрока с prefers-reduced-motion).
-function stubReducedMotion() {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('reduce'),
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }));
-}
-
-function ProgressProbe({ onProgress }: { onProgress: (p: Progress) => void }) {
-  const { progress } = useProgress();
-  useEffect(() => {
-    onProgress(progress);
-  });
-  return null;
-}
+import {
+  dialogSays,
+  enter,
+  option,
+  ProgressProbe,
+  progressSpy,
+  stubReducedMotion,
+} from './testingDom';
 
 interface Options {
   port?: AiPort;
@@ -44,7 +29,7 @@ function renderDemo({ port = offlineAiPort, progress = readyForLevels('journ') }
   const onDone = vi.fn();
   const onMap = vi.fn();
   const onRestart = vi.fn();
-  const seen = vi.fn<(p: Progress) => void>();
+  const { seen, now: progressNow } = progressSpy();
   render(
     <ProgressProvider storage={storageWith(progress)}>
       <AiPortContext.Provider value={port}>
@@ -55,27 +40,7 @@ function renderDemo({ port = offlineAiPort, progress = readyForLevels('journ') }
       </AiPortContext.Provider>
     </ProgressProvider>,
   );
-  const progressNow = (): Progress => {
-    const last = seen.mock.lastCall?.[0];
-    if (!last) throw new Error('no progress yet');
-    return last;
-  };
   return { onDone, onMap, onRestart, progressNow };
-}
-
-const enter = () => {
-  fireEvent.keyDown(document.body, { key: 'Enter' });
-};
-
-/** Текст в зоне диалога целиком: «Имя: реплика» (скрытая строка для экранного диктора). */
-const dialogSays = () =>
-  document.querySelector('.gs-dialog .pt > .visually-hidden')?.textContent ?? '';
-
-const squash = (text: string) => text.replace(/\s+/g, '');
-
-/** Вариант ответа по тексту: в имени кнопки ещё номер («1.») и переносы строк. */
-function option(text: string, scope: Pick<typeof screen, 'getByRole'> = screen) {
-  return scope.getByRole('button', { name: (name) => squash(name).endsWith(squash(text)) });
 }
 
 const advisorPanel = () => screen.getByRole('complementary', { name: uiScreens.advisor.name });

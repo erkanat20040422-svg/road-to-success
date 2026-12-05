@@ -1,0 +1,15 @@
+/* Заглушка этапа (dev): фон этапа, герой и табличка «Этап в разработке» сверху по центру. */
+.stage-stub {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-stub__plate {
+  position: absolute;
+  top: calc(var(--u) * 6);
+  left: 50%;
+  white-space: nowrap;
+  margin: 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 6);
+}

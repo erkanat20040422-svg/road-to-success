@@ -32,9 +32,12 @@ export function memoryStorage(initial: Record<string, string> = {}): Storage {
   };
 }
 
-/** Прогресс после действий (с пустого). */
-export function progressAfter(actions: readonly ProgressAction[]): Progress {
-  return actions.reduce(progressReducer, initialProgress());
+/** Прогресс после действий (по умолчанию — с пустого). */
+export function progressAfter(
+  actions: readonly ProgressAction[],
+  from: Progress = initialProgress(),
+): Progress {
+  return actions.reduce(progressReducer, from);
 }
 
 /** Игрок прошёл старт, тест и выбрал профессию: уровни открыты. */
@@ -45,6 +48,17 @@ export function readyForLevels(professionId = 'mech', look: HeroLook = 0): Progr
     ...RIASEC_KEYS.map((answer): ProgressAction => ({ type: 'answerHolland', answer })),
     { type: 'pickProfession', professionId },
   ]);
+}
+
+/** Как readyForLevels, и этап «Выбор профессии» пройден: на карте следующая — уровень 1. */
+export function levelsOpen(professionId = 'mech', look: HeroLook = 0): Progress {
+  return progressAfter(
+    [
+      { type: 'setWhyText', text: 'why' },
+      { type: 'setWhyFeedback', feedback: 'feedback' },
+    ],
+    readyForLevels(professionId, look),
+  );
 }
 
 /** Хранилище, из которого ProgressProvider прочитает этот прогресс. */

@@ -29,9 +29,12 @@ export interface ChromeApi {
 
 export const ChromeContext = createContext<ChromeApi | null>(null);
 
-/** Заголовок, номер уровня и звёзды в TopBar, пока компонент смонтирован. */
-export function useTopBar(info: TopBarInfo): void {
-  useClaim(useContext(ChromeContext)?.top ?? null, info);
+/**
+ * Заголовок, номер уровня и звёзды в TopBar, пока компонент смонтирован. priority -1 — запасной
+ * (StageRouter ставит название этапа, экран этапа или уровень его перекрывают).
+ */
+export function useTopBar(info: TopBarInfo, priority = 0): void {
+  useClaim(useContext(ChromeContext)?.top ?? null, info, priority);
 }
 
 /**
