@@ -18,9 +18,7 @@ function wordCount(n: number): string {
 
 /** Заглушка плана карьеры для dev-прохождения без экрана плана. */
 const stubPlan: CareerPlan = {
-  steps: [
-    { period: '0–1 год', title: 'Заглушка', actions: ['Этап «План карьеры» в разработке'] },
-  ],
+  steps: [{ period: '0–1 год', title: 'Заглушка', actions: ['Этап «План карьеры» в разработке'] }],
   risks: [],
   first_step: 'Заглушка первого шага',
 };

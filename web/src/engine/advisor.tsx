@@ -81,8 +81,7 @@ export function advisorReducer(state: AdvisorState, action: AdvisorAction): Advi
 function isTyping(): boolean {
   const el = document.activeElement;
   return (
-    el instanceof HTMLElement &&
-    (el.matches('input, textarea, select') || el.isContentEditable)
+    el instanceof HTMLElement && (el.matches('input, textarea, select') || el.isContentEditable)
   );
 }
 
@@ -258,12 +257,7 @@ export function AdvisorSide({ controller }: { controller: AdvisorController }) {
       autoFocus={state.focus}
       ask={{ onAsk: ask, busy: chatBusy }}
     >
-      {line && (
-        <PagedText
-          text={line.text}
-          onAdvance={last ? undefined : controller.next}
-        />
-      )}
+      {line && <PagedText text={line.text} onAdvance={last ? undefined : controller.next} />}
     </AdvisorPanel>
   );
 }

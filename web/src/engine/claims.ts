@@ -39,7 +39,9 @@ export function putClaim<T>(
   if (at < 0) return [...claims, { ...next, order }];
   const prev = claims[at];
   if (prev?.priority === next.priority && equal(prev.value, next.value)) return claims;
-  return claims.map((c, i) => (i === at ? { ...c, priority: next.priority, value: next.value } : c));
+  return claims.map((c, i) =>
+    i === at ? { ...c, priority: next.priority, value: next.value } : c,
+  );
 }
 
 export function dropClaim<T>(claims: readonly Claim<T>[], id: string): readonly Claim<T>[] {
