@@ -165,8 +165,13 @@ function Profile({ onDone }: Pick<StageProps, 'onDone'>) {
           options={options}
           typed={typedText === text}
           onChoose={(index) => {
-            if (index === 0) onDone();
-            else dispatch({ type: 'resetHolland' });
+            if (index === 0) {
+              onDone();
+              return;
+            }
+            // Описание старого профиля к новому тесту не относится.
+            advisor.close();
+            dispatch({ type: 'resetHolland' });
           }}
         />
       </Zone>

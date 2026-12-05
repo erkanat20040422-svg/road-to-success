@@ -145,6 +145,8 @@ describe('Познай себя', () => {
     readDialog();
     fireEvent.click(option(t.profile.retake));
     expect(progressNow().holland.answers).toEqual([]);
+    // Окно советника со старым описанием закрыто.
+    expect(screen.queryByText(profileNoteFallback(ANSWERS))).toBeNull();
     expect(dialogSays()).toBe(
       t.quiz.question(1, holland.questions.length, holland.questions[0]?.text ?? ''),
     );
