@@ -1,7 +1,7 @@
 // Финал (T-25, T-26): карьерный паспорт в сцене, цель и план — страницами в диалоге;
 // «Скопировать текстом», отзыв (оценка 1–5 и «Что улучшить?»), «Сыграть снова».
 // Отзыв живёт только в прогрессе на устройстве игрока: на сервер он не уходит.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { HINTS } from '@/data/hints';
 import { finalTexts } from '@/data/screens/final';
 import { uiScreens } from '@/data/uiScreens';
@@ -15,6 +15,7 @@ import { TextInput } from '@/ui/TextInput';
 import { PassportCard } from './PassportCard';
 import { copyText, feedbackText, passportPages, passportText } from './passport';
 import { RatingRow } from './RatingRow';
+import './FinalScreen.css';
 
 /** Предел комментария — как у любого текста игрока. */
 const COMMENT_MAX_CHARS = 1500;
@@ -24,7 +25,9 @@ type Phase =
   | { kind: 'menu' }
   | { kind: 'rate' }
   | { kind: 'comment' }
-  | { kind: 'thanks' };
+  | { kind: 'thanks' }
+  /** «Сыграть снова» стирает прогресс: спрашиваем, как «Начать заново» в паузе. */
+  | { kind: 'confirm'; back: 'menu' | 'thanks' };
 
 /** Финал не проходится: onDone не нужен, выход — «Сыграть снова» или карта из паузы. */
 export function FinalScreen() {
@@ -91,12 +94,16 @@ export function FinalScreen() {
     [f, m],
   );
 
+  const c = finalTexts.confirm;
+  // «Нет» первым: Enter по умолчанию прогресс не стирает.
+  const confirmOptions = useMemo(() => [{ text: c.no }, { text: c.yes }], [c]);
+
   const onTyped = () => {
     setTyped(true);
   };
 
-  let dialog: React.ReactNode;
-  let answer: React.ReactNode = null;
+  let dialog: ReactNode;
+  let answer: ReactNode = null;
   switch (phase.kind) {
     case 'read': {
       const last = phase.page >= pages.length - 1;
@@ -122,7 +129,7 @@ export function FinalScreen() {
           onChoose={(index) => {
             if (index === 0) copy(passportText(progress), finalTexts.copy.passportDone);
             else if (index === 1) go({ kind: 'rate' });
-            else restart();
+            else go({ kind: 'confirm', back: 'menu' });
           }}
         />
       );
@@ -170,11 +177,27 @@ export function FinalScreen() {
           onChoose={(index) => {
             if (index === 0) copy(feedbackText(progress), finalTexts.copy.feedbackDone);
             else if (index === 1) go({ kind: 'menu' });
-            else restart();
+            else go({ kind: 'confirm', back: 'thanks' });
           }}
         />
       );
       break;
+    case 'confirm': {
+      const back = phase.back;
+      dialog = <DialogBox key="confirm" text={c.prompt} onTyped={onTyped} />;
+      answer = (
+        <ChoiceAnswer
+          prompt={c.prompt}
+          options={confirmOptions}
+          typed={typed}
+          onChoose={(index) => {
+            if (index === 1) restart();
+            else go({ kind: back });
+          }}
+        />
+      );
+      break;
+    }
   }
 
   return (

@@ -41,9 +41,6 @@
 
 .sp__skill[aria-pressed='true'] .sp__box {
   background: var(--c-accent-dark);
-  box-shadow:
-    inset 0 0 0 var(--u) var(--c-ink),
-    inset 0 0 0 calc(var(--u) * 2) var(--c-white);
 }
 
 .sp__text {

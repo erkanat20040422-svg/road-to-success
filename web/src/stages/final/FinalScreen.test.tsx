@@ -172,6 +172,11 @@ describe('FinalScreen', () => {
     const { progressNow } = renderFinal();
     readPassport();
     choose(finalTexts.menu.again, menu());
+    // Сначала подтверждение: «Нет» — назад в меню, прогресс цел.
+    choose(finalTexts.confirm.no, group(finalTexts.confirm.prompt));
+    expect(progressNow().stage).toBe('final');
+    choose(finalTexts.menu.again, menu());
+    choose(finalTexts.confirm.yes, group(finalTexts.confirm.prompt));
     expect(progressNow().stage).toBe('start');
     expect(progressNow().plan).toBeUndefined();
     expect(progressNow().levels).toEqual({});
