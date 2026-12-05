@@ -1,0 +1,86 @@
+/*
+ * «Выбери N»: столбец вариантов в AnswerPanel. Отступы — как у столбца Choices (ChoicesLayout.ts:
+ * COLUMN_CHROME 7, COLUMN_PREFIX 16), поэтому длину вариантов проверяет тот же choiceFits.
+ * Под ▶ (курсор): ink на --c-accent-light 8.45:1. Выбранный: номер инверсией — --c-paper на
+ * --c-ink 12.84:1, строка на --c-paper.
+ */
+.pk {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Вариант: отступ 1, ▶ 4, 1, номер 11, строки текста, отступ 2; сверху и снизу по 1. */
+.pk__opt {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--u) calc(var(--u) * 2) var(--u) var(--u);
+  color: var(--c-ink);
+  text-align: left;
+}
+
+.pk__opt[data-picked] {
+  background: var(--c-paper);
+}
+
+.pk__opt[data-active] {
+  background: var(--c-accent-light);
+}
+
+/* Кольцо фокуса внутрь: снаружи его обрезала бы прокрутка панели. */
+.pk__opt:focus-visible {
+  outline-offset: calc(var(--u) * -1);
+}
+
+.pk__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: calc(var(--u) * 4);
+  height: calc(var(--u) * 12);
+  margin-right: var(--u);
+  color: var(--c-ink);
+}
+
+.pk__num {
+  flex: none;
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 12);
+  margin-right: var(--u);
+  padding-left: var(--u);
+  white-space: pre;
+}
+
+.pk__opt[data-picked] .pk__num {
+  color: var(--c-paper);
+  background: var(--c-ink);
+}
+
+.pk__lines {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pk__line {
+  display: block;
+  height: calc(var(--u) * 12);
+  white-space: pre;
+}
+
+.pk[data-disabled] .pk__opt {
+  cursor: default;
+}
+
+/* «Готово» в плашке: доступно — ink на --c-accent-light, иначе --c-paper на --c-ink-soft. */
+.pk__done {
+  flex: none;
+  height: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 4);
+  color: var(--c-ink);
+  background: var(--c-accent-light);
+}
+
+.pk__done[aria-disabled='true'] {
+  color: var(--c-paper);
+  background: transparent;
+  cursor: default;
+}

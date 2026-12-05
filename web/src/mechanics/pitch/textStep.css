@@ -1,0 +1,30 @@
+/* Сцена механики с кнопкой «Подсказка» и табло поверх (питч, собеседование). */
+.mx-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* Справа сверху: над AnswerPanel (≤ 120) остаются верхние 48 px сцены, кнопка видна и при вводе. */
+.mx-hint {
+  position: absolute;
+  top: calc(var(--u) * 3);
+  right: calc(var(--u) * 3);
+}
+
+.mx-hint[aria-disabled='true'] {
+  color: var(--c-shadow);
+  cursor: default;
+}
+
+.mx-hint[aria-disabled='true']:hover {
+  background: var(--c-paper);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-ink),
+    inset 0 calc(var(--u) * -2) 0 0 var(--c-paper-2);
+}
+
+/* Обёртка поля: только чтобы ловить change и ставить фокус, на вёрстку не влияет. */
+.mx-field {
+  display: contents;
+}
