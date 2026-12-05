@@ -89,6 +89,34 @@ describe('answerHolland и hollandBack', () => {
   });
 });
 
+describe('resetHolland', () => {
+  it('стирает ответы теста: тест начинается с первого вопроса', () => {
+    const after = run([{ type: 'resetHolland' }], quizDone());
+    expect(after.holland.answers).toEqual([]);
+    const again = run([{ type: 'answerHolland', answer: 'S' }], after);
+    expect(again.holland.answers).toEqual(['S']);
+  });
+
+  it('сбрасывает всё, что зависит от теста: профессию, «почему», уровни и план', () => {
+    const before = finished();
+    const after = run([{ type: 'resetHolland' }], before);
+    expect(after.holland.answers).toEqual([]);
+    expect(after.professionId).toBeUndefined();
+    expect(after.why).toBeUndefined();
+    expect(after.levels).toEqual({});
+    expect(after.plan).toBeUndefined();
+    expect(after.consent).toBe(before.consent);
+    expect(after.hero).toEqual(before.hero);
+    expect(after.stage).toBe(before.stage);
+    expect(after.feedback).toEqual(before.feedback);
+    expect(after.settings).toEqual(before.settings);
+  });
+
+  it('пустой тест без профессии — без изменений', () => {
+    expectUnchanged(consented(), { type: 'resetHolland' });
+  });
+});
+
 describe('pickProfession', () => {
   it('выбирает профессию после теста', () => {
     expect(withProfession('doc').professionId).toBe('doc');

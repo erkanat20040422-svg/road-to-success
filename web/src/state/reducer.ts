@@ -28,6 +28,7 @@ export type ProgressAction =
   | { type: 'setHeroLook'; look: HeroLook }
   | { type: 'answerHolland'; answer: RiasecKey }
   | { type: 'hollandBack' }
+  | { type: 'resetHolland' }
   | { type: 'pickProfession'; professionId: string }
   | { type: 'setWhyText'; text: string }
   | { type: 'setWhyFeedback'; feedback: string }
@@ -121,6 +122,19 @@ export function progressReducer(state: Progress, action: ProgressAction): Progre
     case 'hollandBack':
       if (state.holland.answers.length === 0) return state;
       return { ...state, holland: { answers: state.holland.answers.slice(0, -1) } };
+
+    // «Пройти тест заново» (`restartQuiz` прототипа): ответы теста и всё, что от них зависит, —
+    // профессия, выбранная по профилю, а с ней «почему», уровни и план (как у pickProfession).
+    case 'resetHolland':
+      if (state.holland.answers.length === 0 && state.professionId === undefined) return state;
+      return {
+        ...state,
+        holland: { answers: [] },
+        professionId: undefined,
+        why: undefined,
+        levels: {},
+        plan: undefined,
+      };
 
     // Как `pick` в прототипе: другая профессия сбрасывает всё, что от неё зависит.
     case 'pickProfession':
