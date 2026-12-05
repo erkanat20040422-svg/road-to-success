@@ -47,54 +47,35 @@
 - [x] Тесты сетевого порта с подменённым `fetch`: 200 text и json, каждый код ошибки → фолбэк и `source: 'fallback'`, таймаут 25 с на fake timers, внешняя отмена → `AbortError`, кривой JSON, `parse` → `null`, заголовок `X-Session-Id`, в консоли нет текста игрока.
 - [x] Тесты запросов: для каждого из 11 типов `data` совпадает с примером из `docs/api.md`; обрезка лимитов; ровно 3 вопроса у `info_interview`.
 - [x] Тесты фолбэков (`heurEval`, `hr_reaction`, `fallbackPlan`, `profile_note`, `why_feedback`) и `holland.ts`; тексты совпадают с `docs/prompts.md`.
-- [x] `/dev/ai.html` проверена во встроенном браузере с `make dev`: без ключа все типы дают фолбэк. С ключом — **не проверено с реальной моделью**: `.env` с ключом нет ни в рабочей копии, ни в корне репозитория.
+- [x] ~~`/dev/ai.html` проверена во встроенном браузере~~ — dev-страницу заказчик убрал из объёма. Вместо неё: тесты с подменённым `fetch` и ручной `curl` к `make dev` без ключа (503 → фолбэк). С реальной моделью **не проверено**: `.env` с ключом нет.
 
 ## Отчёт исполнителя
 
-Ветка `claude/t-17-ai-client-63c186`, коммиты по частям: `holland.ts` → фолбэки → `HINTS` → запросы → сетевой порт → dev-страница → этот отчёт. `web/src/ai/port.ts` не менялся.
+Ветка `claude/t-17-ai-client-63c186`, коммиты по частям. `web/src/ai/port.ts` не менялся.
 
 ### Что сделано
 
-| Файл | Что внутри |
-| --- | --- |
-| `web/src/ai/http.ts` | `createHttpAiPort(options?)` → `AiPort`; `ASK_ENDPOINT`, `ASK_TIMEOUT_MS` (25 000), `AiFailure`, `failureCode()` |
-| `web/src/ai/requests.ts` | 11 функций запросов, `AI_LIMITS`, `clip()`, `findProfession()`, `parseInterviewEval`, `parseCareerPlan`, `LETTER_SLOTS` |
-| `web/src/ai/index.ts` | один вход: `port.ts` + `http.ts` + `requests.ts` |
-| `web/src/logic/holland.ts` | `counts`, `code`, `matches`, `HOLLAND_TYPES` |
-| `web/src/logic/fallbacks.ts` | `profileNoteFallback`, `whyFeedbackFallback`, `hrReactionFallback`, `hintFallback`, `advisorChatFallback`, `heurEval`, `fallbackPlan` |
-| `web/src/data/fallbacks.ts` | тексты фолбэков, регэкспы прототипа, `INTERVIEW_CRITERIA` |
-| `web/src/data/hints.ts` | `HINTS: Record<StageId, string>`, `SELF_HINTS` (тест и профиль) |
-| `web/dev/ai.{html,tsx,css}` | dev-страница: тип → пример `data` (можно править) → отправить; «Все 11 по очереди»; «Отменить» |
-
-Тестов 155: `ai/http.test.ts`, `ai/requests.test.ts`, `logic/holland.test.ts`, `logic/fallbacks.test.ts`, `data/hints.test.ts`.
+- `ai/http.ts` — `createHttpAiPort(options?)`: `POST /api/ask`, `X-Session-Id`, таймаут 25 с, любой сбой → фолбэк, внешняя отмена → `AbortError`; в консоль только `[ai] <type>: fallback (<код>)`.
+- `ai/requests.ts` — 11 функций запросов по `docs/api.md` с обрезкой лимитов, `parseInterviewEval`, `parseCareerPlan`. `ai/index.ts` — общий вход.
+- `logic/holland.ts` (`counts`, `code`, `matches`), `logic/fallbacks.ts` + тексты `data/fallbacks.ts` (символ в символ по `docs/prompts.md`), `data/hints.ts` (`HINTS` по `StageId`, `SELF_HINTS`; уровни 1–4 — новые).
+- 155 тестов в `ai/`, `logic/`, `data/`.
 
 ### API для T-12 и авторов уровней
 
 ```ts
-import { createHttpAiPort, useAiPort, whyFeedbackRequest, interviewEvalRequest } from '@/ai';
+import { createHttpAiPort, useAiPort, hrReactionRequest, interviewEvalRequest } from '@/ai';
 
-// App (архитектор при слиянии): <AiPortContext.Provider value={createHttpAiPort()}>
+// App: <AiPortContext.Provider value={createHttpAiPort()}> — один порт на приложение.
 const port = useAiPort();
-
-// Текстовый тип: функция запроса → { type, data, fallback }, сигнал — свой.
-const { value, source } = await port.text({
-  ...whyFeedbackRequest({ professionId, why, hollandAnswers }),
-  signal,
-});
-
-// JSON-тип: в запросе уже есть parse и fallback (heurEval / fallbackPlan).
-const evaluation = await port.json(interviewEvalRequest({ professionId, interviewAnswers }));
-// evaluation.value: InterviewEval, src 'ai' или 'rules'
+const reply = await port.text({ ...hrReactionRequest({ professionId, questionIndex: 0, answer }), signal });
+const evaluation = await port.json(interviewEvalRequest({ professionId, interviewAnswers })); // InterviewEval, src 'ai' | 'rules'
 ```
 
-- **Шаг `ai` в `LevelDef`:** `request: (ctx) => hrReactionRequest({ professionId: ctx.professionId, questionIndex: 0, answer })` — функция уже возвращает `{ type, data, fallback }`.
-- **Фолбэк пишет уровень** у `letterFeedbackRequest`, `infoInterviewRequest`, `resumeReviewRequest`, `pitchFeedbackRequest`: параметр `fallback: () => string` обязателен. У остальных он встроен.
-- **`hintRequest`:** `{ step: 'interview', questionIndex, professionId, draft? }` или `{ step: 'pitch' | 'why' | 'goal', professionId, draft? }`. Заготовка по умолчанию — STAR прототипа; шаг может передать свою в `fallback`.
-- **`advisorChatRequest`:** `{ stage, history, professionId?, hollandAnswers?, goal?, hint? }`. В `history` последняя реплика — новый вопрос игрока, функция сама берёт 6 последних. Заготовка: «Сейчас ИИ недоступен…» + `hint` (подсказка шага), если передан, иначе `HINTS[stage]`.
-- **Кнопка «?»:** подсказка шага, иначе `HINTS[stage]`. На экране профиля (T-14) шаг даёт `SELF_HINTS.profile`, на тесте — `HINTS.self` (= `SELF_HINTS.quiz`).
-- **Обрезка:** функции сами режут текст игрока до 1500, блоки до 300, резюме до 8 блоков, вопросы ур. 2 и ответы собеседования до 3, навыки до 4 без повторов, историю до 6 реплик по 500. Длина — в кодовых точках, после `trim()`. Пустые блоки и реплики не уходят. Необязательный `hollandAnswers` уходит, только если ответов ровно 6.
-- **Сбои:** промис не отклоняется, кроме внешней отмены (`AbortError`). Если нужен код сбоя (индикатор, отладка), передайте `onFallback` в `createHttpAiPort`; по умолчанию — `console.warn('[ai] <type>: fallback (<код>)')`.
-- **`holland.ts` для T-14 и T-15:** `code(answers)` → `['R', 'I']` (кортеж; строка — `.join('')`), `matches(answers, professions)` → `{ profession, percent }[]`, лучшие первыми.
+- Функция запроса возвращает `{ type, data, fallback }` (+ `parse` у JSON-типов) — это и есть `request(ctx)` шага `ai`. Лимиты режет сама.
+- Заготовку передаёт уровень (`fallback`, обязательно): `letterFeedbackRequest`, `infoInterviewRequest`, `resumeReviewRequest`, `pitchFeedbackRequest`. У `hintRequest` — необязательно (по умолчанию STAR). У остальных встроена.
+- `advisorChatRequest({ stage, history, professionId?, hollandAnswers?, goal?, hint? })`: сам берёт 6 последних реплик; заготовка — «Сейчас ИИ недоступен…» + `hint` или `HINTS[stage]`.
+- «?»: подсказка шага, иначе `HINTS[stage]`; экран профиля T-14 — `SELF_HINTS.profile`.
+- `code(answers)` → кортеж `['R', 'I']`; `matches(answers, professions)` → `{ profession, percent }[]`, лучшие первыми.
 
 ### Как проверить
 
@@ -102,18 +83,23 @@ const evaluation = await port.json(interviewEvalRequest({ professionId, intervie
 make lint && make test
 ```
 
-- Порт: `web/src/ai/http.test.ts` — 200 text/json, 12 кодов ошибок из `docs/api.md`, сеть, не-JSON, пустой текст, нет `json`, `parse` → `null` или бросил, таймаут 25 с на fake timers (и во время чтения тела), внешняя отмена до, во время и после ответа, `X-Session-Id`, консоль без текста игрока и модели.
-- Запросы: `web/src/ai/requests.test.ts` — примеры `profile_note` и `letter_feedback` берутся прямо из `docs/api.md` и сравниваются; остальные 9 типов — по таблицам полей; обрезка лимитов; `parse` на годных и негодных ответах.
-- Фолбэки, `HINTS`: тесты подставляют `{{…}}` в тексты и ищут результат в `docs/prompts.md` — так проверяется «символ в символ». Плюс проверка, что все символы есть в шрифте.
-- Вручную: `make dev`, открыть `http://localhost:5173/dev/ai.html`, нажать «Все 11 по очереди». Без ключа у всех 11 типов `source: fallback`, код `503 ai_unavailable`. Сервер проверяет `data` раньше ключа, поэтому 503, а не 400, значит, сервер принял `data` всех 11 типов. Если в поле `data` поставить чужой навык в `career_plan` — `400 invalid_data`, тоже заготовка. В консоли браузера только строки `[ai] <type>: fallback (<код>)`.
+- `ai/http.test.ts`: 200 text/json, 12 кодов ошибок, сеть, не-JSON, пустой ответ, `parse` → `null`, таймаут 25 с на fake timers, отмена → `AbortError`, `X-Session-Id`, консоль без текста игрока и модели.
+- `ai/requests.test.ts`: примеры из `docs/api.md` сравниваются с выходом функций, остальные типы — по таблицам полей; лимиты; `parse`.
+- `logic/*.test.ts`, `data/hints.test.ts`: правила `heurEval`, `hr_reaction`, `fallbackPlan`, `holland`; тексты ищутся в `docs/prompts.md`.
+- Вручную, `make dev` без ключа:
 
-Проверено во встроенном браузере 2026-12-05: все 11 типов → `fallback`, `503 ai_unavailable`; одиночный `career_plan` показал `fallbackPlan`; неверная `data` → `400 invalid_data`; в консоли и логе сервера только тип и код.
+```bash
+curl -s -w ' %{http_code}\n' -H 'Content-Type: application/json' -d '{"type":"profile_note","data":{"hollandAnswers":["R","I","R","S","E","C"]}}' localhost:5173/api/ask
+```
 
-### Отклонения от тикета
+Ответ `{"error":"ai_unavailable"} 503` — клиент берёт заготовку. Проверено 2026-12-05; там же сетевой порт прогнан со всеми 11 функциями запросов: везде `503 ai_unavailable` → `fallback`. Сервер проверяет `data` раньше ключа, значит, `data` всех 11 типов он принимает (иначе был бы 400).
 
-- Добавлен `ai/index.ts` (общий вход) и опция `onFallback` у порта (dev-страница показывает по ней код сбоя).
-- Регэкспы `heurEval`, `hr_reaction`, `advisor_chat` и названия критериев лежат в `data/fallbacks.ts`, а не в `logic/`: в них кириллица, а тест `noInlineText` T-12 расширит на весь `web/src`.
-- Неизвестный `professionId` в функции запроса — исключение (ошибка программы: `Progress.professionId` уже проверен `isKnownProfession`). Исключение — `advisor_chat`, где профессия необязательна: неизвестную функция просто не шлёт.
+### Отклонения
+
+- `ai/index.ts` и опция `onFallback` у порта (код сбоя для индикатора и отладки).
+- Регэкспы и названия критериев — в `data/fallbacks.ts`: в них кириллица, а `noInlineText` T-12 расширит на весь `web/src`.
+- Неизвестный `professionId` — исключение (ошибка программы); в `advisor_chat` такую профессию просто не шлём.
+- Dev-страница `web/dev/ai.*` была сделана и убрана по решению заказчика (коммит `4563cf2`).
 
 ## Правило про браузер
 
