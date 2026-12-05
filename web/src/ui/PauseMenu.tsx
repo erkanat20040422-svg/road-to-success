@@ -3,11 +3,12 @@ import { uiScreens } from '@/data/uiScreens';
 import './PauseMenu.css';
 
 export interface PauseMenuProps {
-  /** Звук включён: подпись «Звук: вкл/выкл» и aria-pressed. */
-  sound: boolean;
+  /** Звук включён: подпись «Звук: вкл/выкл» и aria-pressed. Пункт есть, только если переданы
+   *  sound и onToggleSound (в игре звука нет — не передаются). */
+  sound?: boolean;
   /** «Продолжить» и Esc. */
   onResume: () => void;
-  onToggleSound: () => void;
+  onToggleSound?: () => void;
   /** «Карта». */
   onMap: () => void;
   /** «Да, начать заново» на шаге подтверждения: стереть прогресс. */
@@ -90,18 +91,20 @@ export function PauseMenu({ sound, onResume, onToggleSound, onMap, onRestart }: 
       {step === 'menu' ? (
         <div className="pause__items">
           <button ref={resumeRef} type="button" className="pixel-btn pause__btn" onClick={onResume}>
-            <span className="pause__label center-px">{uiScreens.pause.resume}</span>
+            <span className="pause__label">{uiScreens.pause.resume}</span>
           </button>
-          <button
-            type="button"
-            className="pixel-btn pause__btn"
-            aria-pressed={sound}
-            onClick={onToggleSound}
-          >
-            <span className="pause__label center-px">{uiScreens.pause.sound(sound)}</span>
-          </button>
+          {sound !== undefined && onToggleSound && (
+            <button
+              type="button"
+              className="pixel-btn pause__btn"
+              aria-pressed={sound}
+              onClick={onToggleSound}
+            >
+              <span className="pause__label">{uiScreens.pause.sound(sound)}</span>
+            </button>
+          )}
           <button type="button" className="pixel-btn pause__btn" onClick={onMap}>
-            <span className="pause__label center-px">{uiScreens.pause.map}</span>
+            <span className="pause__label">{uiScreens.pause.map}</span>
           </button>
           <button
             ref={restartRef}
@@ -111,7 +114,7 @@ export function PauseMenu({ sound, onResume, onToggleSound, onMap, onRestart }: 
               goTo('confirm', 'cancel');
             }}
           >
-            <span className="pause__label center-px">{uiScreens.pause.restart}</span>
+            <span className="pause__label">{uiScreens.pause.restart}</span>
           </button>
         </div>
       ) : (
@@ -124,10 +127,10 @@ export function PauseMenu({ sound, onResume, onToggleSound, onMap, onRestart }: 
             className="pixel-btn pause__btn pause__btn--danger"
             onClick={onRestart}
           >
-            <span className="pause__label center-px">{uiScreens.pause.confirmYes}</span>
+            <span className="pause__label">{uiScreens.pause.confirmYes}</span>
           </button>
           <button ref={cancelRef} type="button" className="pixel-btn pause__btn" onClick={cancel}>
-            <span className="pause__label center-px">{uiScreens.pause.confirmNo}</span>
+            <span className="pause__label">{uiScreens.pause.confirmNo}</span>
           </button>
         </div>
       )}

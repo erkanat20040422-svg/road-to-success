@@ -11,14 +11,15 @@ export interface TopBarProps {
   level?: { current: number; total: number };
   /** Звёзды 0–3; не передано — звёзд нет (этапы вне уровней). */
   stars?: number;
-  soundOn: boolean;
+  /** Кнопка «звук»: есть, только если переданы оба поля (в игре звука нет — не передаются). */
+  soundOn?: boolean;
   onPause: () => void;
-  onToggleSound: () => void;
+  onToggleSound?: () => void;
   /** Кнопка «?» в правом углу: позвать ИИ-советника. Не передано — кнопки нет. */
   onHelp?: () => void;
 }
 
-/** Верхняя панель 320×12: название слева, звёзды и кнопки «пауза», «звук», «?» справа. */
+/** Верхняя панель 320×12: название слева, звёзды и кнопки «пауза», «звук» (необязательна), «?» справа. */
 export function TopBar({
   title,
   level,
@@ -53,16 +54,18 @@ export function TopBar({
         >
           <PauseIcon />
         </button>
-        <button
-          type="button"
-          className="icon-btn topbar__btn"
-          aria-label={ui.topBar.sound}
-          aria-pressed={soundOn}
-          title={ui.topBar.sound}
-          onClick={onToggleSound}
-        >
-          <SoundIcon on={soundOn} />
-        </button>
+        {soundOn !== undefined && onToggleSound && (
+          <button
+            type="button"
+            className="icon-btn topbar__btn"
+            aria-label={ui.topBar.sound}
+            aria-pressed={soundOn}
+            title={ui.topBar.sound}
+            onClick={onToggleSound}
+          >
+            <SoundIcon on={soundOn} />
+          </button>
+        )}
         {onHelp && (
           <button
             type="button"

@@ -76,18 +76,12 @@ export function GameScreen({ children, onMap, onRestart }: GameScreenProps) {
 
   const top = topClaim(tops)?.value ?? { title: ui.title };
   const hint = topClaim(hints)?.value ?? stageHint(progress.stage);
-  const sound = progress.settings.sound;
-  const toggleSound = () => {
-    dispatch({ type: 'setSound', sound: !sound });
-  };
-
+  // Звука в игре нет: TopBar и PauseMenu без кнопки и пункта «звук».
   const pauseMenu = (
     <PauseMenu
-      sound={sound}
       onResume={() => {
         setPaused(false);
       }}
-      onToggleSound={toggleSound}
       onMap={() => {
         setPaused(false);
         advisor.api.close();
@@ -112,11 +106,9 @@ export function GameScreen({ children, onMap, onRestart }: GameScreenProps) {
                 title={top.title}
                 level={top.level}
                 stars={top.stars}
-                soundOn={sound}
                 onPause={() => {
                   setPaused(true);
                 }}
-                onToggleSound={toggleSound}
                 onHelp={() => {
                   advisor.help(hint);
                 }}

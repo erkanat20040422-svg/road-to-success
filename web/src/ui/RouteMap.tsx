@@ -157,12 +157,12 @@ export function RouteMap({ stations, look, from, onSelect }: RouteMapProps) {
                 }}
               >
                 {level && (
-                  <span className="route__digit center-px-at" aria-hidden="true">
+                  <span className="route__digit" aria-hidden="true">
                     {stageTexts[station.stage].short}
                   </span>
                 )}
               </button>
-              <span className="route__under center-px-at" aria-hidden="true">
+              <span className="route__under" aria-hidden="true">
                 {level
                   ? station.status === 'done' && <MiniStars earned={station.stars} />
                   : station.status === 'soon'
@@ -177,7 +177,7 @@ export function RouteMap({ stations, look, from, onSelect }: RouteMapProps) {
       {soonRuns(stations).map(([a, b]) => {
         const place: CssVars = { '--x': Math.round(((xs[a] ?? 0) + (xs[b] ?? 0)) / 2) };
         return (
-          <span key={a} className="route__soon center-px-at" style={place} aria-hidden="true">
+          <span key={a} className="route__soon" style={place} aria-hidden="true">
             {uiScreens.route.soon}
           </span>
         );

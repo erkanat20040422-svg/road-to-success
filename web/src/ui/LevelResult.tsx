@@ -53,11 +53,11 @@ export function LevelResult({ level, stars, best }: LevelResultProps) {
   return (
     <div className="result" data-motion={reducedMotion ? 'off' : 'on'}>
       <section className="frame result__card">
-        <h2 className="result__title center-px">{levelName(level)}</h2>
+        <h2 className="result__title">{levelName(level)}</h2>
         <p className="visually-hidden" role="status">
           {uiScreens.result.summary(levelLabel(level), stars, MAX_STARS)}
         </p>
-        <div className="result__stars center-px" aria-hidden="true">
+        <div className="result__stars" aria-hidden="true">
           {Array.from({ length: MAX_STARS }, (_, i) => {
             const on = i < stars;
             const order: CssVars = { '--i': i };
@@ -73,7 +73,7 @@ export function LevelResult({ level, stars, best }: LevelResultProps) {
           })}
         </div>
         {showBest && (
-          <p className="result__best center-px">
+          <p className="result__best">
             <span aria-hidden="true">
               {uiScreens.result.best}
               <span className="result__best-stars">

@@ -64,6 +64,15 @@ describe('TopBar', () => {
     );
   });
 
+  it('без soundOn и onToggleSound кнопки «звук» нет (в игре звука нет)', () => {
+    render(<TopBar title="Карта" onPause={vi.fn()} onHelp={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: ui.topBar.sound })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      ui.topBar.pause,
+      ui.topBar.help,
+    ]);
+  });
+
   it('без onHelp кнопки «?» нет, остальные кнопки на месте', () => {
     renderBar();
     expect(screen.queryByRole('button', { name: ui.topBar.help })).not.toBeInTheDocument();

@@ -9,6 +9,7 @@
   position: absolute;
   top: calc(var(--u) * 6);
   left: 50%;
+  translate: -50%;
   white-space: nowrap;
   margin: 0;
   padding: calc(var(--u) * 2) calc(var(--u) * 6);

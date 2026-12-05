@@ -48,6 +48,17 @@ describe('PauseMenu', () => {
     expect(onRestart).not.toHaveBeenCalled();
   });
 
+  it('без sound и onToggleSound пункта «Звук» нет (в игре звука нет)', () => {
+    render(<PauseMenu onResume={vi.fn()} onMap={vi.fn()} onRestart={vi.fn()} />);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      uiScreens.pause.resume,
+      uiScreens.pause.map,
+      uiScreens.pause.restart,
+    ]);
+    fireEvent.keyDown(active(), { key: 'ArrowDown' });
+    expect(button(uiScreens.pause.map)).toHaveFocus();
+  });
+
   it('звук — переключатель с aria-pressed и подписью вкл/выкл', () => {
     const { rerender, ...handlers } = renderMenu();
     expect(button(uiScreens.pause.sound(true))).toHaveAttribute('aria-pressed', 'true');

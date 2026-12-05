@@ -147,10 +147,15 @@ describe('Game: переходы', () => {
     ).toBeInTheDocument();
   });
 
-  it('звук в TopBar и паузе — setSound', () => {
-    const { progressNow } = renderGame(null, { dev: true });
-    const before = progressNow().settings.sound;
-    fireEvent.click(screen.getByRole('button', { name: ui.topBar.sound }));
-    expect(progressNow().settings.sound).toBe(!before);
+  it('звука нет: ни кнопки в TopBar, ни пункта в паузе', () => {
+    renderGame(null, { dev: true });
+    expect(screen.queryByRole('button', { name: ui.topBar.sound })).toBeNull();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    const pause = screen.getByRole('dialog', { name: uiScreens.pause.title });
+    expect(within(pause).getAllByRole('button').map((b) => b.textContent)).toEqual([
+      uiScreens.pause.resume,
+      uiScreens.pause.map,
+      uiScreens.pause.restart,
+    ]);
   });
 });

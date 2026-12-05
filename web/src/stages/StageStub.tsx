@@ -45,7 +45,7 @@ export function StageStub({ stage, onDone }: StageProps) {
       <Zone name="scene" fallback>
         <div className="stage-stub">
           <Scene bg={STUB_BG[stage]} actors={actors} />
-          <p className="stage-stub__plate frame--plate center-px-at">{uiGame.stub.title}</p>
+          <p className="stage-stub__plate frame--plate">{uiGame.stub.title}</p>
         </div>
       </Zone>
       <Zone name="dialog" fallback>

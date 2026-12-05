@@ -28,10 +28,19 @@
   color: var(--c-sand);
 }
 
-/* Строки по центру на целый логический px — общий класс .center-px (styles/base.css).
+/* Строки по центру на целый логический px (полпикселя размыли бы буквы при k = 3).
    Темы уровней короче 296 px и идут в одну строку. */
 .intro > * {
   max-width: 100%;
+  width: max-content;
+  margin-left: 50%;
+  translate: -50%;
+}
+
+@supports (translate: round(down, -50%, 1px)) {
+  .intro > * {
+    translate: round(down, -50%, var(--u));
+  }
 }
 
 /* Появление ступеньками: заголовок, потом название и тема. */

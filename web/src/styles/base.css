@@ -103,27 +103,3 @@ body {
   white-space: nowrap;
   border: 0;
 }
-
-/*
- * Текст по центру на целом логическом px (решение по вопросу T-09).
- * translate: -50% от нечётной ширины даёт полпикселя — при k = 3 буквы размываются;
- * round(down, …, var(--u)) сдвигает на целое число логических px. Где round() нет — обычный -50%.
- *   .center-px    — блок по центру родителя: ширина по содержимому, левый край в середине.
- *   .center-px-at — только сдвиг назад на половину ширины: для подписей с left в точке центра.
- */
-.center-px {
-  width: max-content;
-  margin-left: 50%;
-}
-
-.center-px,
-.center-px-at {
-  translate: -50%;
-}
-
-@supports (translate: round(down, -50%, 1px)) {
-  .center-px,
-  .center-px-at {
-    translate: round(down, -50%, var(--u));
-  }
-}
