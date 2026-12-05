@@ -1,6 +1,6 @@
 # T-13 · T-14 · T-15 · Начало игры: старт, «Познай себя», выбор профессии
 
-**Статус:** review · **Фаза:** 3 · **MVP** · **Зависит от:** T-12, T-17 (done)
+**Статус:** done · **Фаза:** 3 · **MVP** · **Зависит от:** T-12, T-17 (done)
 **Область:** `web/src/stages/start/**`, `web/src/stages/self/**`, `web/src/stages/profession/**` (новые), `web/src/data/screens/start.ts`, `self.ts`, `profession.ts` (новые), строки этих трёх этапов в `web/src/stages/registry.ts`; действие `resetHolland` в `web/src/state/` (`types.ts`, `reducer.ts` + тест).
 **Не трогать:** `web/src/engine/**`, `web/src/ai/**`, `web/src/logic/**`, `web/src/ui/**` (только импорт), `web/src/data/levels/**`, `web/src/data/clusters/**`, `web/src/mechanics/**`, `shared/**`, `web/package.json`. Параллельно идут T-18, T-19, T-24: они тоже добавляют строку в реестр. Конфликт в реестре решит архитектор при слиянии.
 
@@ -76,4 +76,8 @@
 
 ## Ревью
 
-—
+Принято, слито в `main` 2026-12-05. После слияния волны 5 — `make lint`, `make test` (1029 тестов), `make build` зелёные. Архитектор прошёл всю игру в рабочей сборке без ключа ИИ: старт → тест → профиль → профессия → уровни 1 и 5 → план → финал.
+
+- Вопрос 1: `resetHolland` шире прототипа — принято.
+- Вопрос 2: «?» без черновика — принято, движок не усложняем.
+- Вопрос 3: исправил архитектор — `engine/hints.ts` берёт `HINTS` из `data/hints.ts`, «Спросить» без ИИ — `advisorChatFallback`.
