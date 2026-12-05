@@ -24,10 +24,10 @@ export const MAIN_W_WITH_SIDE = SCREEN_W - SIDE_W;
 export const SIDE_MODAL_W = 192;
 export const SIDE_MODAL_H = 120;
 
-/** Наименьший целый масштаб. */
+/** Наименьший целый масштаб: если ×2 не помещается (телефон, низкое окно), масштаб дробный. */
 export const MIN_SCALE = 2;
-/** Уже этого (CSS px) — телефон: дробный масштаб. */
-export const FRACTIONAL_BELOW = 640;
+/** Телефон вертикально: уже этого (CSS px) и высота больше ширины — просим повернуть. */
+export const PHONE_BELOW = 640;
 /** Уже этого (CSS px) — советник не выезжает колонкой, а открывается окном поверх. */
 export const NARROW_BELOW = 900;
 
@@ -47,13 +47,18 @@ export interface ScreenLayout {
 }
 
 /**
- * k = floor(min(W/320, H/180)), не меньше MIN_SCALE.
- * Окно уже FRACTIONAL_BELOW — дробный k, чтобы экран целиком влез в ширину телефона.
+ * k = floor(min(W/320, H/180)). Если ×2 не помещается (телефон вертикально или горизонтально,
+ * низкое окно) — дробный k: экран целиком в окне, без прокрутки.
  */
 export function computeScale(viewportW: number, viewportH: number): number {
   const fit = Math.min(viewportW / SCREEN_W, viewportH / SCREEN_H);
-  if (viewportW < FRACTIONAL_BELOW) return fit;
-  return Math.max(MIN_SCALE, Math.floor(fit));
+  if (fit < MIN_SCALE) return fit;
+  return Math.floor(fit);
+}
+
+/** Телефон вертикально: экран 16:9 занимает четверть высоты, лучше повернуть. */
+export function isPhonePortrait(viewportW: number, viewportH: number): boolean {
+  return viewportW < PHONE_BELOW && viewportH > viewportW;
 }
 
 export function isNarrow(viewportW: number): boolean {

@@ -1,6 +1,7 @@
 import { AiPortContext, createHttpAiPort } from '@/ai';
 import { ui } from '@/data/ui';
 import { ProgressProvider } from '@/state';
+import { RotateHint } from '@/ui/RotateHint';
 import { Game } from './Game';
 import '@/styles/index.css';
 
@@ -16,6 +17,7 @@ export function App() {
       <AiPortContext.Provider value={aiPort}>
         <h1 className="visually-hidden">{ui.title}</h1>
         <Game />
+        <RotateHint {...ui.rotate} />
       </AiPortContext.Provider>
     </ProgressProvider>
   );

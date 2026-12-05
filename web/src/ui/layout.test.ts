@@ -4,6 +4,7 @@ import {
   computeScale,
   computeScreenLayout,
   isNarrow,
+  isPhonePortrait,
   MAIN_W_WITH_SIDE,
   SCREEN_H,
   SIDE_W,
@@ -23,9 +24,14 @@ describe('computeScale', () => {
     expect(computeScale(w, h)).toBe(k);
   });
 
-  it('не меньше 2, даже если экран не помещается по высоте', () => {
-    expect(computeScale(1024, 300)).toBe(2);
-    expect(computeScale(640, 200)).toBe(2);
+  it('×2 не помещается по высоте — дробный масштаб, без прокрутки', () => {
+    expect(computeScale(1024, 300)).toBeCloseTo(300 / 180);
+    expect(computeScale(640, 200)).toBeCloseTo(200 / 180);
+  });
+
+  it('телефон горизонтально: 844×390 → дробный по высоте', () => {
+    expect(computeScale(844, 390)).toBe(2);
+    expect(computeScale(844, 340)).toBeCloseTo(340 / 180);
   });
 
   it('уже 640 px — дробный масштаб по ширине (телефон)', () => {
@@ -37,6 +43,18 @@ describe('computeScale', () => {
   it('640 px — уже целый масштаб', () => {
     expect(computeScale(640, 360)).toBe(2);
     expect(computeScale(639, 360)).toBeCloseTo(639 / 320);
+  });
+});
+
+describe('isPhonePortrait', () => {
+  it.each([
+    [375, 812, true],
+    [390, 844, true],
+    [812, 375, false],
+    [800, 1280, false],
+    [1280, 720, false],
+  ])('%i×%i → %s', (w, h, portrait) => {
+    expect(isPhonePortrait(w, h)).toBe(portrait);
   });
 });
 
@@ -94,8 +112,11 @@ describe('computeScreenLayout', () => {
     expect(layout.left).toBe(0);
   });
 
-  it('окно меньше экрана: отступы не уходят в минус', () => {
-    expect(computeScreenLayout(700, 300)).toMatchObject({ k: 2, left: 30, top: 0 });
+  it('низкое окно: экран целиком, отступы не уходят в минус', () => {
+    const layout = computeScreenLayout(700, 300);
+    expect(layout.height).toBeCloseTo(300);
+    expect(layout.top).toBe(0);
+    expect(layout.left).toBeGreaterThan(0);
   });
 });
 
