@@ -1,12 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import professions from '../../../../shared/professions.json';
-import { clusterContent, clusterOf, clusterVars, placeholders, professionsOf } from '@/logic/cluster';
+import {
+  clusterContent,
+  clusterOf,
+  clusterVars,
+  placeholders,
+  professionsOf,
+} from '@/logic/cluster';
 import { RIASEC_KEYS } from '@/state/types';
 import { choiceFits } from '@/ui/ChoicesLayout';
 import { MAIN_W_WITH_SIDE } from '@/ui/layout';
 import { hasGlyph, layoutText } from '@/ui/text';
 import { CLUSTERS } from './index';
-import { ACQUAINTANCES, FAIR_TIME_POINTS, TPL_VARS, type ClusterContent, type TplVar } from './types';
+import {
+  ACQUAINTANCES,
+  FAIR_TIME_POINTS,
+  TPL_VARS,
+  type ClusterContent,
+  type TplVar,
+} from './types';
 
 /** Текст советника при открытом советнике: зона 224 минус рамка и поля DialogBox (T-08). */
 const FEEDBACK_WIDTH = MAIN_W_WITH_SIDE - 20;
@@ -31,7 +43,10 @@ function collectStrings(value: unknown, out: string[] = []): string[] {
 
 /** Тексты, которые станут вариантами ответа: вопросы стендов и работы портфолио. */
 function choiceTexts(c: ClusterContent): string[] {
-  return [...c.fairStands.flatMap((s) => s.questions.map((q) => q.text)), ...c.portfolio.map((p) => p.text)];
+  return [
+    ...c.fairStands.flatMap((s) => s.questions.map((q) => q.text)),
+    ...c.portfolio.map((p) => p.text),
+  ];
 }
 
 /** Тексты, которые говорит советник после выбора. */
@@ -46,11 +61,7 @@ function feedbackTexts(c: ClusterContent): string[] {
 
 /** Подсказки графа знакомых (ур. 2): тот же лимит, что у фидбека. */
 function hintTexts(c: ClusterContent): string[] {
-  return [
-    ...Object.values(c.bridge.hints),
-    c.bridge.middle.hint,
-    c.bridge.specialist.hint,
-  ];
+  return [...Object.values(c.bridge.hints), c.bridge.middle.hint, c.bridge.specialist.hint];
 }
 
 const clusters = RIASEC_KEYS.map((key) => [key, CLUSTERS[key]] as const);
@@ -95,7 +106,9 @@ describe.each(clusters)('кластер %s', (key, c) => {
   });
 
   it('вакансии из трёх разных источников: сайт, газета, телеграм', () => {
-    expect(new Set(c.vacancies.map((v) => v.source))).toEqual(new Set(['site', 'paper', 'telegram']));
+    expect(new Set(c.vacancies.map((v) => v.source))).toEqual(
+      new Set(['site', 'paper', 'telegram']),
+    );
   });
 
   it('стенды: 3 вопроса, из них 1–2 удачных; на оба релевантных хватает времени', () => {
