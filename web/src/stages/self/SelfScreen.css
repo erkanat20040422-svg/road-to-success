@@ -1,0 +1,80 @@
+/*
+ * Профиль Холланда в сцене: табличка с кодом над героем слева и полоски шести типов справа.
+ * Ширины в логических px: имя ≤ 90 (самое длинное — «Исследовательский»), полоска — 6 px за ответ
+ * (до 6 ответов = 36), число 5. Панель 149 × 80 помещается и в сцену 224 × 96.
+ */
+.self-profile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.self-code {
+  position: absolute;
+  top: calc(var(--u) * 6);
+  /* Над героем: центр в 15 % ширины, как x героя. */
+  left: 15%;
+  translate: -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: calc(var(--u) * 3) calc(var(--u) * 4) calc(var(--u) * 4);
+  white-space: nowrap;
+  line-height: calc(var(--u) * 12);
+}
+
+.self-code__value {
+  line-height: calc(var(--u) * 16);
+  color: var(--c-accent-dark);
+}
+
+.self-bars {
+  position: absolute;
+  top: calc(var(--u) * 8);
+  right: calc(var(--u) * 4);
+  margin: 0;
+  padding: calc(var(--u) * 4) calc(var(--u) * 5);
+  list-style: none;
+}
+
+.self-bars__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 4);
+  height: calc(var(--u) * 12);
+  line-height: calc(var(--u) * 12);
+  color: var(--c-ink-soft);
+}
+
+.self-bars__row[data-top] {
+  color: var(--c-ink);
+}
+
+.self-bars__name {
+  width: calc(var(--u) * 90);
+  white-space: nowrap;
+}
+
+.self-bars__track {
+  display: block;
+  width: calc(var(--u) * 36);
+  height: calc(var(--u) * 6);
+  background: var(--c-paper-2);
+}
+
+.self-bars__fill {
+  display: block;
+  width: calc(var(--u) * 6 * var(--n));
+  height: 100%;
+  background: var(--c-shadow);
+}
+
+.self-bars__row[data-top] .self-bars__fill {
+  background: var(--c-accent);
+}
+
+.self-bars__count {
+  width: calc(var(--u) * 5);
+  text-align: right;
+}
