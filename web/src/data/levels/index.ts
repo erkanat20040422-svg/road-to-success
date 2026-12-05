@@ -5,9 +5,10 @@
 //   export const LEVELS: LevelRegistry = { level1 };
 import type { LevelDef } from '@/engine/types';
 import type { LevelId } from '@/state';
+import { level1 } from './level1';
 
 export type { LevelDef, LevelPart, Step } from '@/engine/types';
 
 export type LevelRegistry = Readonly<Partial<Record<LevelId, LevelDef>>>;
 
-export const LEVELS: LevelRegistry = {};
+export const LEVELS: LevelRegistry = { level1 };
