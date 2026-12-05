@@ -69,9 +69,9 @@ export function LevelIntro({ level, onDone }: LevelIntroProps) {
       onClick={finish}
       onKeyDown={onKeyDown}
     >
-      <p className="title title--lg intro__label">{levelLabel(level)}</p>
-      <p className="intro__name">{text.title}</p>
-      <p className="intro__topic">{text.topic}</p>
+      <p className="title title--lg intro__label center-px">{levelLabel(level)}</p>
+      <p className="intro__name center-px">{text.title}</p>
+      <p className="intro__topic center-px">{text.topic}</p>
     </div>
   );
 }

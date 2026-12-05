@@ -156,20 +156,8 @@
   pointer-events: none;
 }
 
-/* Центр по целому логическому px: при нечётной ширине текста -50% дало бы полпикселя (размытые буквы при k = 3). */
-.route__digit,
-.route__under,
-.route__soon {
-  translate: -50%;
-}
-
-@supports (translate: round(down, -50%, 1px)) {
-  .route__digit,
-  .route__under,
-  .route__soon {
-    translate: round(down, -50%, var(--u));
-  }
-}
+/* Цифры и подписи стоят left в точке центра и сдвинуты на половину ширины по целому px:
+   класс .center-px-at (styles/base.css). */
 
 /* ── герой: стоит на плитке; с --from идёт к ней по 1 логическому px ── */
 

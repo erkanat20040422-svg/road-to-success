@@ -29,6 +29,11 @@ export interface GameShellProps {
   /** Доступное имя колонки и окна советника. */
   sideLabel?: string;
   /**
+   * Советник окном поверх сцены и на широком экране (тест Холланда): колонка не выезжает,
+   * зоны остаются 320. useLayout().narrow тогда true — «советник открывается окном».
+   */
+  sideModal?: boolean;
+  /**
    * Окно поверх всего экрана 320×180 (пауза, заставка уровня). Пока передано, остальное недоступно
    * (inert), фокус внутри окна; после закрытия возвращается туда, где был. Свою роль dialog
    * и начальный фокус окно ставит само (в useEffect); если не поставило — фокус на первый элемент.
@@ -113,10 +118,13 @@ export function GameShell({
   sideOpen = false,
   onSideClose,
   sideLabel,
+  sideModal = false,
   overlay,
 }: GameShellProps) {
   const layout = useScreenLayout();
-  const { k, narrow } = layout;
+  const { k } = layout;
+  // «Узкий» для советника: окно уже 900 px или советник нарочно окном.
+  const narrow = layout.narrow || sideModal;
   const hasSide = side !== undefined && side !== null;
   const open = hasSide && sideOpen;
   const mode: SideMode = open ? (narrow ? 'modal' : 'column') : 'closed';

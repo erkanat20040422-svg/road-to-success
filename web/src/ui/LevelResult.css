@@ -24,22 +24,7 @@
   white-space: nowrap;
 }
 
-/* Центр по целому логическому px: при нечётной ширине текста -50% дало бы полпикселя (размытые буквы при k = 3). */
-.result__title,
-.result__stars,
-.result__best {
-  width: max-content;
-  margin-left: 50%;
-  translate: -50%;
-}
-
-@supports (translate: round(down, -50%, 1px)) {
-  .result__title,
-  .result__stars,
-  .result__best {
-    translate: round(down, -50%, var(--u));
-  }
-}
+/* Заголовок, звёзды и «Лучший результат» — по центру на целом px: класс .center-px (styles/base.css). */
 
 .result__stars {
   display: flex;

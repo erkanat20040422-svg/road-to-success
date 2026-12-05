@@ -25,17 +25,9 @@
   text-align: left;
 }
 
-/* Центр по целому логическому px: при нечётной ширине текста -50% дало бы полпикселя (размытые буквы при k = 3). */
+/* Подпись по центру кнопки на целом px: класс .center-px (styles/base.css). */
 .pause__label {
   display: inline-block;
-  margin-left: 50%;
-  translate: -50%;
-}
-
-@supports (translate: round(down, -50%, 1px)) {
-  .pause__label {
-    translate: round(down, -50%, var(--u));
-  }
 }
 
 .pause__question {
