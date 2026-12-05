@@ -1,6 +1,6 @@
 # T-17 · Клиент ИИ: сетевой `AiPort`, запросы по типам, фолбэки, подсказки этапов, `holland.ts`
 
-**Статус:** todo · **Фаза:** 4 · **MVP** · **Зависит от:** T-16 (done), T-11 (done)
+**Статус:** review · **Фаза:** 4 · **MVP** · **Зависит от:** T-16 (done), T-11 (done)
 **Область:** `web/src/ai/**` (кроме `port.ts`: это контракт архитектора, его не менять, только импортировать), `web/src/logic/fallbacks.ts`, `web/src/logic/holland.ts` (+ тесты), `web/src/data/fallbacks.ts`, `web/src/data/hints.ts` (новые), `web/dev/ai.*` (новые).
 **Не трогать:** `web/src/engine/**`, `web/src/app/**`, `web/src/stages/**` (параллельно T-12 — движок), `web/src/audio/**` (T-27), `web/src/data/clusters/**` (T-23), `web/src/state/**` (только импорт), `server/**`, `shared/**`, `web/package.json`.
 
@@ -43,11 +43,63 @@
 
 ## Критерии приёмки
 
-- [ ] `make lint`, `make test` зелёные; без `any`.
-- [ ] Тесты сетевого порта с подменённым `fetch`: 200 text и json, каждый код ошибки → фолбэк и `source: 'fallback'`, таймаут 25 с на fake timers, внешняя отмена → `AbortError`, кривой JSON, `parse` → `null`, заголовок `X-Session-Id`, в консоли нет текста игрока.
-- [ ] Тесты запросов: для каждого из 11 типов `data` совпадает с примером из `docs/api.md`; обрезка лимитов; ровно 3 вопроса у `info_interview`.
-- [ ] Тесты фолбэков (`heurEval`, `hr_reaction`, `fallbackPlan`, `profile_note`, `why_feedback`) и `holland.ts`; тексты совпадают с `docs/prompts.md`.
-- [ ] `/dev/ai.html` проверена во встроенном браузере с `make dev`: без ключа все типы дают фолбэк. С ключом — только если заказчик сам положил его в `.env`.
+- [x] `make lint`, `make test` зелёные; без `any`.
+- [x] Тесты сетевого порта с подменённым `fetch`: 200 text и json, каждый код ошибки → фолбэк и `source: 'fallback'`, таймаут 25 с на fake timers, внешняя отмена → `AbortError`, кривой JSON, `parse` → `null`, заголовок `X-Session-Id`, в консоли нет текста игрока.
+- [x] Тесты запросов: для каждого из 11 типов `data` совпадает с примером из `docs/api.md`; обрезка лимитов; ровно 3 вопроса у `info_interview`.
+- [x] Тесты фолбэков (`heurEval`, `hr_reaction`, `fallbackPlan`, `profile_note`, `why_feedback`) и `holland.ts`; тексты совпадают с `docs/prompts.md`.
+- [x] ~~`/dev/ai.html` проверена во встроенном браузере~~ — dev-страницу заказчик убрал из объёма. Вместо неё: тесты с подменённым `fetch` и ручной `curl` к `make dev` без ключа (503 → фолбэк). С реальной моделью **не проверено**: `.env` с ключом нет.
+
+## Отчёт исполнителя
+
+Ветка `claude/t-17-ai-client-63c186`, коммиты по частям. `web/src/ai/port.ts` не менялся.
+
+### Что сделано
+
+- `ai/http.ts` — `createHttpAiPort(options?)`: `POST /api/ask`, `X-Session-Id`, таймаут 25 с, любой сбой → фолбэк, внешняя отмена → `AbortError`; в консоль только `[ai] <type>: fallback (<код>)`.
+- `ai/requests.ts` — 11 функций запросов по `docs/api.md` с обрезкой лимитов, `parseInterviewEval`, `parseCareerPlan`. `ai/index.ts` — общий вход.
+- `logic/holland.ts` (`counts`, `code`, `matches`), `logic/fallbacks.ts` + тексты `data/fallbacks.ts` (символ в символ по `docs/prompts.md`), `data/hints.ts` (`HINTS` по `StageId`, `SELF_HINTS`; уровни 1–4 — новые).
+- 155 тестов в `ai/`, `logic/`, `data/`.
+
+### API для T-12 и авторов уровней
+
+```ts
+import { createHttpAiPort, useAiPort, hrReactionRequest, interviewEvalRequest } from '@/ai';
+
+// App: <AiPortContext.Provider value={createHttpAiPort()}> — один порт на приложение.
+const port = useAiPort();
+const reply = await port.text({ ...hrReactionRequest({ professionId, questionIndex: 0, answer }), signal });
+const evaluation = await port.json(interviewEvalRequest({ professionId, interviewAnswers })); // InterviewEval, src 'ai' | 'rules'
+```
+
+- Функция запроса возвращает `{ type, data, fallback }` (+ `parse` у JSON-типов) — это и есть `request(ctx)` шага `ai`. Лимиты режет сама.
+- Заготовку передаёт уровень (`fallback`, обязательно): `letterFeedbackRequest`, `infoInterviewRequest`, `resumeReviewRequest`, `pitchFeedbackRequest`. У `hintRequest` — необязательно (по умолчанию STAR). У остальных встроена.
+- `advisorChatRequest({ stage, history, professionId?, hollandAnswers?, goal?, hint? })`: сам берёт 6 последних реплик; заготовка — «Сейчас ИИ недоступен…» + `hint` или `HINTS[stage]`.
+- «?»: подсказка шага, иначе `HINTS[stage]`; экран профиля T-14 — `SELF_HINTS.profile`.
+- `code(answers)` → кортеж `['R', 'I']`; `matches(answers, professions)` → `{ profession, percent }[]`, лучшие первыми.
+
+### Как проверить
+
+```bash
+make lint && make test
+```
+
+- `ai/http.test.ts`: 200 text/json, 12 кодов ошибок, сеть, не-JSON, пустой ответ, `parse` → `null`, таймаут 25 с на fake timers, отмена → `AbortError`, `X-Session-Id`, консоль без текста игрока и модели.
+- `ai/requests.test.ts`: примеры из `docs/api.md` сравниваются с выходом функций, остальные типы — по таблицам полей; лимиты; `parse`.
+- `logic/*.test.ts`, `data/hints.test.ts`: правила `heurEval`, `hr_reaction`, `fallbackPlan`, `holland`; тексты ищутся в `docs/prompts.md`.
+- Вручную, `make dev` без ключа:
+
+```bash
+curl -s -w ' %{http_code}\n' -H 'Content-Type: application/json' -d '{"type":"profile_note","data":{"hollandAnswers":["R","I","R","S","E","C"]}}' localhost:5173/api/ask
+```
+
+Ответ `{"error":"ai_unavailable"} 503` — клиент берёт заготовку. Проверено 2026-12-05; там же сетевой порт прогнан со всеми 11 функциями запросов: везде `503 ai_unavailable` → `fallback`. Сервер проверяет `data` раньше ключа, значит, `data` всех 11 типов он принимает (иначе был бы 400).
+
+### Отклонения
+
+- `ai/index.ts` и опция `onFallback` у порта (код сбоя для индикатора и отладки).
+- Регэкспы и названия критериев — в `data/fallbacks.ts`: в них кириллица, а `noInlineText` T-12 расширит на весь `web/src`.
+- Неизвестный `professionId` — исключение (ошибка программы); в `advisor_chat` такую профессию просто не шлём.
+- Dev-страница `web/dev/ai.*` была сделана и убрана по решению заказчика (коммит `4563cf2`).
 
 ## Правило про браузер
 
@@ -55,7 +107,9 @@
 
 ## Вопросы
 
-—
+1. **Заготовка `hint` для шагов `pitch`, `why`, `goal`.** В `docs/prompts.md` сказано, что её пишут тикеты шагов (T-15, T-19, T-24), а тикет просит фолбэк по умолчанию. Сейчас по умолчанию у всех шагов STAR-текст прототипа («Вспомни похожий случай…»), шаг может передать свою заготовку в `fallback`. Для `goal` текст подходит хуже. Оставить так или сделать `fallback` обязательным для этих трёх шагов?
+2. **Новые подсказки уровней 1–4 в `HINTS`** — на утверждение заказчику (`web/src/data/hints.ts`). И подсказка `start` прототипа называет кнопку «Начать игру»: если в T-13 подпись будет другой, подсказку надо поправить.
+3. **Для того, кто запускает `make dev` из превью приложения.** В `~/.bashrc` на этом компьютере есть `GOROOT=/path/to/your/go`. Превью подключает stdin процесса к сокету, а bash в таком случае читает `~/.bashrc`, поэтому `go run` падает с «cannot find GOROOT directory». Кроме того, превью задаёт `PORT=5173`, и Go-сервер занимает порт Vite. Рабочий конфиг `.claude/launch.json` (он в `.gitignore`): `"runtimeExecutable": "/bin/sh", "runtimeArgs": ["-c", "PORT=8080 exec make dev < /dev/null"]`. Файл `~/.bashrc` я не трогал: строку с `GOROOT` стоит убрать заказчику.
 
 ## Ревью
 
