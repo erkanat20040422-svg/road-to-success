@@ -4,6 +4,7 @@
 import type { ComponentType } from 'react';
 import { LEVELS } from '@/data/levels';
 import { LEVEL_IDS, STAGE_ORDER, type StageId } from '@/state';
+import { ProfessionScreen } from './profession/ProfessionScreen';
 import { SelfScreen } from './self/SelfScreen';
 import { StartScreen } from './start/StartScreen';
 
@@ -19,6 +20,7 @@ export type StageRegistry = Readonly<Partial<Record<StageId, ComponentType<Stage
 export const STAGES: StageRegistry = {
   start: StartScreen,
   self: SelfScreen,
+  profession: ProfessionScreen,
 };
 
 /** Этапы, которые есть в игре: экраны из STAGES и уровни из LEVELS. Для карты (routeStations). */
