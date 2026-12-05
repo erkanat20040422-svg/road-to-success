@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stageName } from '@/data/stages';
+import { HINTS } from '@/data/hints';
 import { ui } from '@/data/ui';
 import { uiGame } from '@/data/uiGame';
 import { uiScreens } from '@/data/uiScreens';
@@ -143,7 +144,7 @@ describe('Game: переходы', () => {
     fireEvent.click(screen.getByRole('button', { name: ui.topBar.help }));
     expect(
       within(screen.getByRole('complementary', { name: uiScreens.advisor.name })).getByText(
-        uiGame.advisor.hintStub,
+        HINTS.start,
       ),
     ).toBeInTheDocument();
   });

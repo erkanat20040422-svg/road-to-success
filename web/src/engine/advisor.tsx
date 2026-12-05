@@ -206,7 +206,7 @@ export function useAdvisorController(progress: Progress): AdvisorController {
         .text({
           type: 'advisor_chat',
           data: advisorChatData(snapshot, history.current),
-          fallback: () => chatFallback(snapshot.stage),
+          fallback: () => chatFallback(snapshot.stage, question),
           signal: abort.signal,
         })
         .then(
