@@ -118,6 +118,7 @@ describe('Game: переходы', () => {
   it('пауза: «Карта» — карта; «Начать заново» — «Старт» с чистым прогрессом', () => {
     const { progressNow } = renderGame(levelsOpen('journ'), {
       dev: true,
+      stages: {},
       levels: { level1: tinyLevel },
     });
     fireEvent.click(option(uiGame.map.go));

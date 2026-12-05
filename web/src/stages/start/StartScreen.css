@@ -1,0 +1,17 @@
+/* Этап «Старт»: четыре варианта внешности героя и таблички с номерами над ними. */
+.start-looks {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.start-looks__plate {
+  position: absolute;
+  /* Над головой героя: пол 4 + рост спрайта 48 + зазор 4. */
+  bottom: calc(var(--u) * 56);
+  translate: -50%;
+  min-width: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 3);
+  text-align: center;
+  line-height: calc(var(--u) * 12);
+}

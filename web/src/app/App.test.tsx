@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stageName } from '@/data/stages';
 import { ui } from '@/data/ui';
-import { uiGame } from '@/data/uiGame';
+import { startScreen } from '@/data/screens/start';
 import { dialogSays, stubReducedMotion } from '@/engine/testingDom';
 import { App } from './App';
 
@@ -16,10 +16,10 @@ describe('App', () => {
     localStorage.clear();
   });
 
-  it('игра: заголовок страницы, TopBar этапа и экран «Старта» (в dev — заглушка)', () => {
+  it('игра: заголовок страницы, TopBar этапа и экран «Старта»', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1, name: ui.title })).toBeInTheDocument();
     expect(screen.getByText(stageName('start'))).toBeInTheDocument();
-    expect(dialogSays()).toBe(uiGame.stub.text(stageName('start')));
+    expect(dialogSays()).toBe(startScreen.look.prompt);
   });
 });

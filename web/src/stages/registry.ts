@@ -4,6 +4,7 @@
 import type { ComponentType } from 'react';
 import { LEVELS } from '@/data/levels';
 import { LEVEL_IDS, STAGE_ORDER, type StageId } from '@/state';
+import { StartScreen } from './start/StartScreen';
 
 /** Что получает экран этапа. Тексты, советник и зоны — как у механик (engine). */
 export interface StageProps {
@@ -14,7 +15,9 @@ export interface StageProps {
 
 export type StageRegistry = Readonly<Partial<Record<StageId, ComponentType<StageProps>>>>;
 
-export const STAGES: StageRegistry = {};
+export const STAGES: StageRegistry = {
+  start: StartScreen,
+};
 
 /** Этапы, которые есть в игре: экраны из STAGES и уровни из LEVELS. Для карты (routeStations). */
 export function implementedStages(
