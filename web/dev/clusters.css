@@ -1,0 +1,187 @@
+/* Dev-страница T-23. Свой каркас без GameShell: пиксельные тексты ×2 (--u = 2px). */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+
+.dev {
+  --u: 2px;
+  padding: 16px 24px 48px;
+}
+
+.dev h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0 12px;
+  border-bottom: 2px solid var(--c-ink);
+  background: var(--c-paper);
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 8px;
+}
+
+.switch__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.switch__key {
+  font-weight: 700;
+}
+
+.switch button {
+  padding: 2px 8px;
+  border: 2px solid var(--c-ink);
+  background: var(--c-white);
+  font: inherit;
+  cursor: pointer;
+}
+
+.switch button[aria-pressed='true'] {
+  background: var(--c-accent-light);
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--c-ink-soft);
+}
+
+.sec h2 {
+  margin: 28px 0 10px;
+  font-size: 17px;
+}
+
+.sec h3 {
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+
+.grid,
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 2px solid var(--c-ink);
+  background: var(--c-white);
+}
+
+.card--small {
+  align-self: center;
+  font-weight: 700;
+}
+
+.card--hl {
+  border-color: var(--c-grass-dark);
+  box-shadow: inset 0 0 0 2px var(--c-leaf);
+}
+
+.label {
+  color: var(--c-ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Текст шрифтом игры: строки уже перенесены кодом, браузер их не переносит. */
+.px-block {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: flex-start;
+}
+
+.px {
+  flex: none;
+  padding: 0;
+  outline: 1px dashed var(--c-sand);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 10);
+  line-height: calc(var(--u) * 12);
+  white-space: pre;
+  -webkit-font-smoothing: none;
+  font-synthesis: none;
+  font-kerning: none;
+  text-rendering: optimizeSpeed;
+}
+
+.px--over {
+  outline: 2px solid var(--c-warn);
+}
+
+.badge {
+  padding: 0 4px;
+  background: var(--c-paper-2);
+  font-size: 11px;
+}
+
+.badge--over {
+  background: var(--c-warn);
+  color: var(--c-white);
+}
+
+.tpl {
+  flex-basis: 100%;
+  color: var(--c-shadow);
+  font:
+    12px/1.3 ui-monospace,
+    monospace;
+}
+
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-left: 4px solid var(--c-mute);
+  background: var(--c-paper);
+}
+
+.opt--good {
+  border-left-color: var(--c-grass-dark);
+}
+
+.opt--bad {
+  border-left-color: var(--c-warn);
+}
+
+.opt__mark {
+  font-size: 12px;
+  font-weight: 700;
+}
