@@ -15,6 +15,7 @@ import { uiScreens } from '@/data/uiScreens';
 import { HOLLAND_QUESTION_COUNT, type Progress } from '@/state';
 import { AdvisorPanel } from '@/ui/AdvisorPanel';
 import { ASK_MAX_CHARS } from '@/ui/AskField';
+import { useLayout } from '@/ui/layoutContext';
 import { PagedText } from '@/ui/PagedText';
 import { chatFallback } from './hints';
 import type { AdvisorApi, AdvisorLine } from './types';
@@ -247,17 +248,37 @@ export function useAdvisorController(progress: Progress): AdvisorController {
 /** Окно советника для слота side: AdvisorPanel + PagedText + «Спросить». */
 export function AdvisorSide({ controller }: { controller: AdvisorController }) {
   const { state, api, ask, chatBusy } = controller;
+  const { sideOpen } = useLayout();
   const line = state.lines[state.index];
   const last = state.index >= state.lines.length - 1;
+  const textRef = useRef<HTMLDivElement>(null);
+
+  // Окно открылось само с несколькими фразами: фокус на ▼, чтобы Enter листал, а не закрывал.
+  // На последней фразе фокус ставит AdvisorPanel — на «Понятно». Кадром позже, как в AdvisorPanel.
+  const focusNext = state.focus && !last && sideOpen;
+  useEffect(() => {
+    if (!focusNext) return;
+    const frame = requestAnimationFrame(() => {
+      textRef.current?.querySelector<HTMLButtonElement>('.pt__next')?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [focusNext]);
+
   return (
     <AdvisorPanel
       mood={state.thinking ? 'normal' : (line?.mood ?? 'normal')}
       thinking={state.thinking}
       onClose={api.close}
-      autoFocus={state.focus}
+      autoFocus={state.focus && last}
       ask={{ onAsk: ask, busy: chatBusy }}
     >
-      {line && <PagedText text={line.text} onAdvance={last ? undefined : controller.next} />}
+      {line && (
+        <div ref={textRef} className="advisor-text">
+          <PagedText text={line.text} onAdvance={last ? undefined : controller.next} />
+        </div>
+      )}
     </AdvisorPanel>
   );
 }

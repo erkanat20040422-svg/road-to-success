@@ -116,6 +116,23 @@ describe('LevelRunner на демо-уровне', () => {
     expect(dialogSays()).toContain('Секретарь');
   });
 
+  it('советник открылся сам с двумя фразами: фокус на ▼, затем на «Понятно»', async () => {
+    renderDemo();
+    skipIntro();
+    const panel = advisorPanel();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Дальше' }));
+    });
+    // Enter на кнопке = клик.
+    fireEvent.click(within(panel).getByRole('button', { name: 'Дальше' }));
+    expect(panel).toHaveTextContent('Ошибайся смело: я объясню, что не так.');
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(panel).getByRole('button', { name: uiScreens.advisor.ok }),
+      );
+    });
+  });
+
   it('всё верно: очки 4 из 4 → 3★ → completeLevel, итог с фразой советника, «Дальше»', async () => {
     const { progressNow, onDone } = renderDemo();
     playCallChoices({ greetWrong: false });
