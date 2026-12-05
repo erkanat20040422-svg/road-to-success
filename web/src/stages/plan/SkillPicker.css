@@ -1,0 +1,71 @@
+/*
+ * Выбор навыков в AnswerPanel. Флажок 7×7: пустой — рамка ink, выбранный — залит --c-accent-dark.
+ * Навык: ink на --c-paper-2 10.84:1, наведение — на --c-accent-light 8.45:1.
+ */
+.sp__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.sp__grid[data-cols='2'] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.sp__skill {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--u) * 3);
+  min-width: 0;
+  padding: var(--u) calc(var(--u) * 2);
+  color: var(--c-ink);
+  text-align: left;
+}
+
+.sp__skill:hover {
+  background: var(--c-accent-light);
+}
+
+/* Кольцо фокуса внутрь: снаружи его обрезала бы прокрутка панели. */
+.sp__skill:focus-visible {
+  outline-offset: calc(var(--u) * -1);
+}
+
+.sp__box {
+  flex: none;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  margin-top: calc(var(--u) * 3);
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 var(--u) var(--c-ink);
+}
+
+.sp__skill[aria-pressed='true'] .sp__box {
+  background: var(--c-accent-dark);
+  box-shadow:
+    inset 0 0 0 var(--u) var(--c-ink),
+    inset 0 0 0 calc(var(--u) * 2) var(--c-white);
+}
+
+.sp__text {
+  min-width: 0;
+}
+
+.sp__error {
+  margin: 0;
+  padding: 0 calc(var(--u) * 2);
+  color: var(--c-ink);
+  background: var(--c-paper);
+}
+
+/* «Составить план» на тёмной плашке: --c-paper на --c-ink-soft, как «Назад» у теста. */
+.sp__done {
+  flex: none;
+  height: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 4);
+  color: var(--c-paper);
+}
+
+.sp__done:hover {
+  color: var(--c-ink);
+  background: var(--c-accent-light);
+}
