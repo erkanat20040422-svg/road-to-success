@@ -3,6 +3,10 @@ import professions from '../../../shared/professions.json';
 import { CLUSTERS } from '@/data/clusters';
 import type { Cluster, ClusterContent, TplVar } from '@/data/clusters/types';
 import { isRiasecKey } from '@/state/guards';
+import { lowerFirst } from './tpl';
+
+/** Одна реализация на игру: «HR-менеджер» остаётся как есть (logic/tpl.ts). */
+export { lowerFirst };
 
 interface ProfessionRow {
   id: string;
@@ -30,17 +34,6 @@ export function clusterContent(professionId: string): ClusterContent {
   return CLUSTERS[clusterOf(professionId)];
 }
 
-/**
- * Название профессии с маленькой буквы для `{professionLower}`. Аббревиатуру в начале не трогаем:
- * «HR-менеджер» остаётся «HR-менеджер», а не «hr-менеджер».
- */
-export function lowerFirst(name: string): string {
-  const [first = '', second = ''] = Array.from(name);
-  const isAbbreviation = second !== second.toLowerCase() && second === second.toUpperCase();
-  if (isAbbreviation) return name;
-  return first.toLowerCase() + name.slice(first.length);
-}
-
 /** Значения подстановок `{profession}`, `{professionLower}`, `{company}` для `tpl()` (T-12). */
 export function clusterVars(professionId: string): Record<TplVar, string> {
   const { name } = professionRow(professionId);
@@ -49,6 +42,12 @@ export function clusterVars(professionId: string): Record<TplVar, string> {
     professionLower: lowerFirst(name),
     company: clusterContent(professionId).company.name,
   };
+}
+
+/** {company} для профессии игрока; профессия не выбрана или неизвестна — undefined. */
+export function companyName(professionId: string | undefined): string | undefined {
+  if (professionId === undefined || !byId.has(professionId)) return undefined;
+  return clusterContent(professionId).company.name;
 }
 
 /** id профессий кластера в порядке `professions.json`. */

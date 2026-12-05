@@ -4,6 +4,7 @@ import {
   clusterContent,
   clusterOf,
   clusterVars,
+  companyName,
   lowerFirst,
   placeholders,
   professionsOf,
@@ -73,6 +74,14 @@ describe('clusterVars', () => {
       professionLower: 'врач',
       company: CLUSTERS.I.company.name,
     });
+  });
+});
+
+describe('companyName', () => {
+  it('компания кластера; без профессии или с неизвестной — undefined', () => {
+    expect(companyName('doc')).toBe(CLUSTERS.I.company.name);
+    expect(companyName(undefined)).toBeUndefined();
+    expect(companyName('nope')).toBeUndefined();
   });
 });
 

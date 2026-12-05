@@ -1,4 +1,4 @@
-import { AiPortContext, offlineAiPort } from '@/ai/port';
+import { AiPortContext, createHttpAiPort } from '@/ai';
 import { ui } from '@/data/ui';
 import { ProgressProvider } from '@/state';
 import { Game } from './Game';
@@ -6,12 +6,14 @@ import '@/styles/index.css';
 
 /**
  * Игра (T-12): прогресс → порт ИИ → GameScreen со StageRouter.
- * Порт пока офлайн (заготовки); сетевой порт T-17 подставляется здесь.
+ * Порт сетевой (T-17): POST /api/ask, любой сбой — заготовка.
  */
+const aiPort = createHttpAiPort();
+
 export function App() {
   return (
     <ProgressProvider>
-      <AiPortContext.Provider value={offlineAiPort}>
+      <AiPortContext.Provider value={aiPort}>
         <h1 className="visually-hidden">{ui.title}</h1>
         <Game />
       </AiPortContext.Provider>

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { LEVELS, type LevelRegistry } from '@/data/levels';
 import { isLevelStage, stageName } from '@/data/stages';
 import { uiGame } from '@/data/uiGame';
+import { companyName } from '@/logic/cluster';
 import type { RouteStageId } from '@/logic/route';
 import { STAGES, implementedStages, type StageRegistry } from '@/stages/registry';
 import { StageStub } from '@/stages/StageStub';
@@ -39,7 +40,7 @@ export interface StageRouterProps {
   levels?: LevelRegistry;
   /** dev-сборка: этапы без экрана — заглушки. */
   dev?: boolean;
-  /** Значение {company} из контента кластера (T-23). */
+  /** Значение {company}; по умолчанию — компания кластера профессии игрока (T-23). */
   company?: string;
 }
 
@@ -49,9 +50,10 @@ export function StageRouter({
   stages = STAGES,
   levels = LEVELS,
   dev = import.meta.env.DEV,
-  company,
+  company: companyProp,
 }: StageRouterProps) {
   const { progress, dispatch } = useProgress();
+  const company = companyProp ?? companyName(progress.professionId);
   const playable = useMemo<readonly StageId[]>(
     () => (dev ? STAGE_ORDER : implementedStages(stages, levels)),
     [dev, stages, levels],

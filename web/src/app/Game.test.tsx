@@ -152,10 +152,10 @@ describe('Game: переходы', () => {
     expect(screen.queryByRole('button', { name: ui.topBar.sound })).toBeNull();
     fireEvent.keyDown(document.body, { key: 'Escape' });
     const pause = screen.getByRole('dialog', { name: uiScreens.pause.title });
-    expect(within(pause).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      uiScreens.pause.resume,
-      uiScreens.pause.map,
-      uiScreens.pause.restart,
-    ]);
+    expect(
+      within(pause)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual([uiScreens.pause.resume, uiScreens.pause.map, uiScreens.pause.restart]);
   });
 });

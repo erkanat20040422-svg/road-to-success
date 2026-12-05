@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoLevel } from '../../dev/level.data';
 import { stageName } from '@/data/stages';
 import { uiGame } from '@/data/uiGame';
+import { uiScreens } from '@/data/uiScreens';
+import { companyName } from '@/logic/cluster';
 import { implementedStages, type StageProps } from '@/stages/registry';
 import { ProgressProvider, type Progress } from '@/state';
 import { GameScreen } from './GameScreen';
@@ -91,6 +93,19 @@ describe('StageRouter', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /^Уровень 1/ }));
     expect(screen.getByRole('dialog', { name: /Уровень 1/ })).toBeInTheDocument();
+  });
+
+  it('{company} по умолчанию — компания кластера профессии игрока', () => {
+    renderRouter(
+      levelsOpen('journ'),
+      { dev: true, levels: { level1: demoLevel } },
+      { kind: 'map' },
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Уровень 1/ }));
+    fireEvent.click(screen.getByRole('dialog', { name: /Уровень 1/ }));
+    const advisor = screen.getByRole('complementary', { name: uiScreens.advisor.name });
+    fireEvent.click(within(advisor).getByRole('button', { name: uiScreens.advisor.ok }));
+    expect(dialogSays()).toContain(`Компания «${companyName('journ') ?? ''}», слушаю вас.`);
   });
 
   it('заглушка: «Дальше» отмечает этап пройденным и ведёт на карту', () => {
