@@ -1,56 +1,20 @@
-import { useState } from 'react';
+import { AiPortContext, offlineAiPort } from '@/ai/port';
 import { ui } from '@/data/ui';
-import { GameShell } from '@/ui/GameShell';
-import { TopBar } from '@/ui/TopBar';
-import { DemoAnswer, DemoDialog, DemoScene, DemoSide } from './DemoZones';
-import { useServerStatus } from './useServerStatus';
+import { ProgressProvider } from '@/state';
+import { Game } from './Game';
 import '@/styles/index.css';
-import './App.css';
 
-/** Демо каркаса (T-07): GameShell со всеми зонами-заглушками. Заменится роутером этапов (T-12). */
+/**
+ * Игра (T-12): прогресс → порт ИИ → GameScreen со StageRouter.
+ * Порт пока офлайн (заготовки); сетевой порт T-17 подставляется здесь.
+ */
 export function App() {
-  const status = useServerStatus();
-  const [sideOpen, setSideOpen] = useState(false);
-  const [soundOn, setSoundOn] = useState(true);
-  const [paused, setPaused] = useState(false);
-
-  const closeSide = () => {
-    setSideOpen(false);
-  };
-
   return (
-    <>
-      <h1 className="visually-hidden">{ui.title}</h1>
-      <GameShell
-        top={
-          <TopBar
-            level={{ current: 3, total: 5 }}
-            title={ui.demo.levelTitle}
-            stars={2}
-            soundOn={soundOn}
-            onPause={() => {
-              setPaused((p) => !p);
-            }}
-            onToggleSound={() => {
-              setSoundOn((on) => !on);
-            }}
-          />
-        }
-        scene={<DemoScene serverStatus={ui.server[status]} paused={paused} />}
-        dialog={<DemoDialog />}
-        answer={
-          <DemoAnswer
-            sideOpen={sideOpen}
-            onToggleSide={() => {
-              setSideOpen((open) => !open);
-            }}
-          />
-        }
-        side={<DemoSide onClose={closeSide} />}
-        sideOpen={sideOpen}
-        onSideClose={closeSide}
-        sideLabel={ui.demo.zones.side}
-      />
-    </>
+    <ProgressProvider>
+      <AiPortContext.Provider value={offlineAiPort}>
+        <h1 className="visually-hidden">{ui.title}</h1>
+        <Game />
+      </AiPortContext.Provider>
+    </ProgressProvider>
   );
 }

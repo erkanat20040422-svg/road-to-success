@@ -36,6 +36,9 @@ describe('тексты только в src/data', () => {
     expect(files.length).toBeGreaterThanOrEqual(50);
     expect(files).toContain('../engine/Zones.tsx');
     expect(files).toContain('../ui/DialogBox.tsx');
+    expect(files).toContain('../engine/LevelRunner.tsx');
+    expect(files).toContain('../stages/StageStub.tsx');
+    expect(files).toContain('./App.tsx');
     expect(files.some((f) => f.startsWith('../data/'))).toBe(false);
     expect(files.some((f) => f.includes('.test.'))).toBe(false);
   });
