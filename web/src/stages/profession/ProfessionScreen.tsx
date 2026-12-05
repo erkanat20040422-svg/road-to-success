@@ -146,7 +146,7 @@ export function ProfessionScreen({ onDone }: StageProps) {
     <Screen
       scene={scene}
       text={text}
-      prompt={t.board.prompt}
+      prompt={board.all ? t.board.allPrompt(board.page + 1, PAGES) : t.board.prompt(k1 + k2)}
       options={[
         ...list.map((m) =>
           t.board.option(m.profession.name, m.percent, m.profession.id === progress.professionId),
