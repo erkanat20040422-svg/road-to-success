@@ -23,6 +23,9 @@ function renderRouter(progress: Progress | null, extra: Extra = {}, start?: Game
     const [view, setView] = useState<GameView>(start ?? { kind: 'stage' });
     return (
       <StageRouter
+        // Реестры по умолчанию пустые: тесты не зависят от экранов и уровней игры.
+        stages={{}}
+        levels={{}}
         view={view}
         onView={(next) => {
           views(next);
