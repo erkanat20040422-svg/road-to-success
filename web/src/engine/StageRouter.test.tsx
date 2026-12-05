@@ -122,7 +122,7 @@ describe('StageRouter', () => {
   });
 
   it('прод: заглушек нет — этап без экрана ведёт на карту, где всё «скоро»', () => {
-    renderRouter(null, { dev: false, levels: {} });
+    renderRouter(null, { dev: false });
     expect(screen.queryByText(uiGame.stub.title)).toBeNull();
     expect(dialogSays()).toBe(uiGame.map.none);
     expect(screen.queryByRole('button', { name: uiGame.map.go })).toBeNull();
