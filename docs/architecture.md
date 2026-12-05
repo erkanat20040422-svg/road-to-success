@@ -45,12 +45,17 @@
 | В шрифте нет символа ₸ — в текстах пишем «тенге»; тест таблицы ширин ловит символы, которых нет в шрифте | T-08 |
 | ▶ и ▼ рисуются SVG, а не глифами шрифта | Глифы шрифта шириной 10 px не ложатся в строку (T-08) |
 | На тесте Холланда советник открывается окном поверх сцены и на широком экране (проп `GameShell`, T-12), сетка 2×3 всегда 320 | При 224 варианты теста из прототипа не влезают в 120 px (вопрос T-08); тексты прототипа не сокращаем |
-| Общий класс «текст по центру на целом px» — в `styles/base.css` (T-12) | Текст нечётной ширины при k = 3 иначе встаёт на полпикселя (вопрос T-09) |
+| ~~Общий класс «текст по центру на целом px»~~ — не делаем | Полировка; снято решением заказчика 2026-12-05 (вопрос T-09) |
 | `.gs-body` — `overflow: clip` | Закрытая колонка советника не должна давать прокрутку зон (вопрос T-09) |
 | Движок и экраны зовут ИИ только через `AiPort` (`web/src/ai/port.ts`, контракт архитектора): промисы не отклоняются, любой сбой — фолбэк; офлайн-порт по умолчанию, сетевой — T-17 | T-12 и T-17 идут параллельно; демо и тесты работают без сети |
 | Шаг `ai` и `input.ai` описываются функцией `request(ctx)` → `{ type, data, fallback }`, а не `FallbackId`; механика — компонент прямо в шаге, без общего реестра | `data` у каждого типа своя (`docs/api.md`); уровни T-18…T-22 пишутся параллельно и не правят один файл |
 | `holland.ts` (`counts`, `code`, `matches`) — в T-17, а не T-14 | Нужен фолбэку `profile_note` и запросам раньше экрана теста |
 | Контент кластеров (T-23): `company` (для `{company}`), мост к специалисту (ур. 2), 3 вакансии «подходит» (ур. 3), 4 стенда ярмарки (ур. 3), 6 работ портфолио (ур. 5); общие карточки «не моё» и «подозрительно» — в уровне 3 | Профессия влияет на уровни через кластер, остальное общее |
+| Подстановки: `{profession}` и `{professionLower}` считает `LevelRunner` из профессии игрока, `{company}` — `companyName(professionId)` из `logic/cluster.ts` (в `StageRouter`); `lowerFirst` одна, в `logic/tpl.ts` («HR-менеджер» не трогает) | Слияние волны 4 |
+| В игре сетевой порт ИИ: `App` → `createHttpAiPort()` (T-17); офлайн-порт — в тестах и демо | Слияние волны 4 |
+| Заготовка `hint` по умолчанию — STAR-текст прототипа; шаги `why` (T-15), `pitch` (T-19), `goal` (T-24) передают в `fallback` свою | Вопрос T-17 |
+| Ярмарка ур. 3: удачный вопрос засчитывается только на релевантном стенде; на нерелевантном — 0 и фидбек «стенд не тот» | Вопрос T-23 |
+| Кнопка старта — «Начать игру» (на неё ссылается подсказка `start`) | Вопрос T-17 |
 | Делаем только то, что нужно для работы игры: **без звука** (T-27 отменён, кнопка «звук» в `TopBar` и пункт в паузе скрыты), карьерный паспорт — только «Скопировать текстом», без PNG; без dev-страниц и полировки сверх ТЗ в новых тикетах | Решение заказчика 2026-12-05: игра — учебное задание для психологов. Отступление от ТЗ («кнопка паузы и звука», «Сохранить как картинку») — по его решению |
 
 ## Экран и масштабирование
@@ -72,6 +77,8 @@
 Карта маршрута — 9 станций (без «Старта»). `TopBar` в мини-играх показывает «Уровень N из 5 · Название» и звёзды уровня, на остальных этапах — название этапа.
 
 ## Схема данных (TS)
+
+Исходный набросок. Источник правды — код: шаги, уровни и механики — `web/src/engine/types.ts` (T-12), контент кластеров — `web/src/data/clusters/types.ts` (T-23), прогресс — `web/src/state/types.ts` (T-11). Отличия от наброска — в «Принятых решениях» и ниже.
 
 ```ts
 // ── общие ──
@@ -111,15 +118,14 @@ interface LevelPart {
 interface SceneDef { bg: AssetId; actors: { who: SpeakerId; sprite: AssetId; x: number /* 0..1 */ }[] }
 interface AdvisorLine { text: Tpl; mood?: Mood }
 
-type Step =
+type Step =                                                // точная схема — engine/types.ts
   | { kind: 'line'; speaker: SpeakerId; text: Tpl }
-  | { kind: 'choice'; id: string; speaker?: SpeakerId; prompt: Tpl;
+  | { kind: 'choice'; id: string; prompt: Tpl; replyBy?: SpeakerId; hint?: Tpl;
       options: ChoiceOption[] }                            // 2–4 варианта
   | { kind: 'input'; id: string; prompt: Tpl; minWords: number; maxChars: number;
-      timerSec?: number;                                   // питч: 60
-      ai?: AiType; fallback: FallbackId }
-  | { kind: 'mechanic'; id: string; prompt: Tpl; mechanic: Mechanic }
-  | { kind: 'ai'; type: AiType; fallback: FallbackId };     // ответ ИИ после механики
+      ai?: (ctx) => AiRequest }                            // таймер питча — внутри механики T-19
+  | { kind: 'mechanic'; id: string; prompt?: Tpl; component; config }  // mechanicStep(), без реестра
+  | { kind: 'ai'; id: string; request: (ctx) => AiRequest };          // { type, data, fallback, speaker?, mood? }
 
 interface ChoiceOption {
   text: Tpl;
@@ -153,9 +159,12 @@ interface ResumeBlock { id: string; text: Tpl; keep: boolean; order?: number; wh
 // ── контент под профессию ──
 // Общее для всех: тексты уровней с подстановками {profession}, навыки/образование из Profession.
 // Пишется по кластерам (6 шт., по первой букве кода):
-interface ClusterContent {
-  contactBridge: string;                  // через кого из знакомых короче всего дойти до специалиста
-  fairStands: FairStand[];                // ур.3
+interface ClusterContent {                // data/clusters/types.ts (T-23)
+  cluster: Cluster;
+  company: { name: string; about: string };  // name → {company}
+  bridge: ContactBridge;                  // ур.2: via (через кого из 4 знакомых), middle, specialist, hints
+  vacancies: VacancyCard[];               // ур.3, 3 карточки «подходит»: source, sourceName, title, employer, body, why
+  fairStands: FairStand[];                // ур.3, 4 стенда (2 релевантных), у стенда ещё about и why
   portfolio: PickOption[];                // ур.5, 6 работ, 3 удачные
 }
 

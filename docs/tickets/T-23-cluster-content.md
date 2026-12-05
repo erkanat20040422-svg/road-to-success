@@ -1,6 +1,6 @@
 # T-23 · Контент по 6 кластерам: компания, мост к специалисту, вакансии, стенды ярмарки, портфолио
 
-**Статус:** review · **Фаза:** 5 · **MVP** (портфолио) · **Зависит от:** T-05 (done)
+**Статус:** done · **Фаза:** 5 · **MVP** (портфолио) · **Зависит от:** T-05 (done)
 **Область:** `web/src/data/clusters/**` (новая), `web/src/logic/cluster.ts` (+ тест), `web/dev/clusters.*` (новые).
 **Не трогать:** `shared/**` (канон данных — только читать), `web/src/engine/**`, `web/src/app/**`, `web/src/stages/**` (T-12), `web/src/ai/**`, `web/src/data/fallbacks.ts`, `web/src/data/hints.ts` (T-17), `web/src/audio/**` (T-27), компоненты, `web/package.json`.
 
@@ -111,4 +111,9 @@
 
 ## Ревью
 
-—
+Принято, слито в `main` 2026-12-05 (`54041b2`).
+
+- Отличия схемы (`bridge`, `company {name, about}`, `vacancies`, `about`/`why` у стенда) приняты, `architecture.md` поправлена.
+- Вопрос 1: `{company}` в игре — `companyName()` отсюда (`StageRouter`). `{profession}`/`{professionLower}` считает `LevelRunner`. Чтобы не было двух версий, `lowerFirst` теперь одна, в `logic/tpl.ts`, `cluster.ts` её реэкспортирует (`5b059cf`).
+- Вопрос 2: удачный вопрос засчитывается только на релевантном стенде — решение в `architecture.md`, учтено в T-21.
+- Спорные места 3 и 4 (общий контент кластеров I и S) — принятое упрощение. Названия организаций — на просмотр заказчику при прогоне (T-29).

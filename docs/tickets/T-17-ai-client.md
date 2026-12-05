@@ -1,6 +1,6 @@
 # T-17 · Клиент ИИ: сетевой `AiPort`, запросы по типам, фолбэки, подсказки этапов, `holland.ts`
 
-**Статус:** review · **Фаза:** 4 · **MVP** · **Зависит от:** T-16 (done), T-11 (done)
+**Статус:** done · **Фаза:** 4 · **MVP** · **Зависит от:** T-16 (done), T-11 (done)
 **Область:** `web/src/ai/**` (кроме `port.ts`: это контракт архитектора, его не менять, только импортировать), `web/src/logic/fallbacks.ts`, `web/src/logic/holland.ts` (+ тесты), `web/src/data/fallbacks.ts`, `web/src/data/hints.ts` (новые), `web/dev/ai.*` (новые).
 **Не трогать:** `web/src/engine/**`, `web/src/app/**`, `web/src/stages/**` (параллельно T-12 — движок), `web/src/audio/**` (T-27), `web/src/data/clusters/**` (T-23), `web/src/state/**` (только импорт), `server/**`, `shared/**`, `web/package.json`.
 
@@ -113,4 +113,10 @@ curl -s -w ' %{http_code}\n' -H 'Content-Type: application/json' -d '{"type":"pr
 
 ## Ревью
 
-—
+Принято, слито в `main` 2026-12-05 (`ed48c17`). В игре порт подключён: `App` → `createHttpAiPort()` (`5b059cf`).
+
+Ответы на вопросы:
+
+1. STAR-заготовку по умолчанию оставляем. Шаги `why` (T-15), `pitch` (T-19), `goal` (T-24) передают свою заготовку в `fallback` — записано в их тикетах.
+2. Подсказки уровней 1–4 приняты, заказчик посмотрит их при прогоне (T-29). Кнопка старта в T-13 — «Начать игру».
+3. Передано заказчику: убрать строку `GOROOT=/path/to/your/go` из `~/.bashrc`. Конфиг превью из вопроса используем.

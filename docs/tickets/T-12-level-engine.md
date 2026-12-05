@@ -1,6 +1,6 @@
 # T-12 · Движок: `StageRouter`, `LevelRunner`, `StepView`, `tpl()`, звёзды, сборка игры в `App`
 
-**Статус:** review · **Фаза:** 2 · **MVP** · **Зависит от:** T-08, T-09, T-10, T-11 (все done)
+**Статус:** done · **Фаза:** 2 · **MVP** · **Зависит от:** T-08, T-09, T-10, T-11 (все done)
 **Область:** `web/src/engine/**` (кроме `useHotkeys*` и `useTypewriter*` — их только импортировать), `web/src/logic/tpl.ts`, `web/src/logic/stars.ts` (+ тесты), `web/src/stages/**` (только заглушки и реестр этапов), `web/src/app/**` (заменить демо T-07 на игру), `web/src/data/levels/**` (только типы и пустой реестр уровней), `web/src/data/uiGame.ts` (новый), `web/dev/level.*` (новые). Точечно: `web/src/ui/GameShell*` — проп «советник окном» (п. 9), `web/src/styles/base.css` — класс центра по целому px (п. 10), `web/src/app/noInlineText.test.ts` — на весь `src` (п. 10).
 **Не трогать:** `web/src/ai/**` (там контракт `port.ts` и параллельная работа T-17), `web/src/audio/**` (T-27), `web/src/data/clusters/**` (T-23), `web/src/state/**` (только импорт), компоненты T-08 и T-09 (кроме п. 10), `server/**`, `shared/**`, `web/package.json`.
 
@@ -209,4 +209,15 @@ function Letter({ config, prompt, tpl, Zone, advisor, onDone }: MechanicProps<Le
 
 ## Ревью
 
-—
+Принято, слито в `main` 2026-12-05 (`3373025`). После слияния волны 4: `make lint`, `make test` (862 теста фронта + `go test`), `make build` — зелёные.
+
+Решения по отклонениям:
+
+1. Объём (без звука, без класса центра) — принято, в `architecture.md`.
+2. Таймер питча — внутри механики T-19, в движок не добавляем.
+3. Схема шагов шире наброска — принято; в `architecture.md` отмечено, что источник правды — `engine/types.ts`.
+4, 5, 7, 8 — приняты.
+6. `{company}` подключил архитектор (`5b059cf`): `StageRouter` берёт `companyName(progress.professionId)`, проп `company` остался для тестов и демо. Тест в `StageRouter.test.tsx`.
+9. `ui.demo` и `ui.server` удалены там же.
+
+Там же `App` получил сетевой порт `createHttpAiPort()` (T-17).
