@@ -1,0 +1,11 @@
+/* Табло лифта слева сверху: этаж и время, --c-paper на --c-ink-soft 8.62:1. */
+.pitch-hud {
+  position: absolute;
+  top: calc(var(--u) * 3);
+  left: calc(var(--u) * 3);
+  display: flex;
+  gap: calc(var(--u) * 8);
+  height: calc(var(--u) * 14);
+  padding: var(--u) calc(var(--u) * 5);
+  white-space: pre;
+}
