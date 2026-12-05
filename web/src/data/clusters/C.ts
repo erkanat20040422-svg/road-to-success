@@ -19,7 +19,7 @@ export const C: ClusterContent = {
     },
     specialist: {
       name: 'Бауыржан Сапаров',
-      role: '{profession} в {company}',
+      role: '{professionLower} в {company}',
       hint: 'Пятый год работает в компании и любит, когда в документах порядок.',
     },
     hints: {
@@ -34,7 +34,7 @@ export const C: ClusterContent = {
     {
       source: 'site',
       sourceName: 'enbek.kz',
-      title: 'Вакансия: {profession}',
+      title: '{profession}',
       employer: '{company}',
       body:
         'Ищем начинающего специалиста. Документы и учётная система, рядом опытный наставник. ' +
@@ -54,7 +54,7 @@ export const C: ClusterContent = {
     {
       source: 'telegram',
       sourceName: 'телеграм-канал «Работа в Актобе»',
-      title: 'Ищем в команду: {profession}',
+      title: 'В команду нужен {professionLower}',
       employer: 'Транспортная компания «Жолдас Транс»',
       body:
         'Нужен специалист в офис: учёт, документы, работа в Excel. Наставник на первые месяцы, ' +
@@ -176,7 +176,7 @@ export const C: ClusterContent = {
     {
       text: 'Сертификат курса 1С или Excel с учебным заданием',
       good: true,
-      feedback: 'Хорошо: навыки в нужных профессии программах подтверждены.',
+      feedback: 'Хорошо: сертификат подтверждает, что ты знаешь нужные программы.',
     },
     {
       text: 'Рисунки в стиле аниме',

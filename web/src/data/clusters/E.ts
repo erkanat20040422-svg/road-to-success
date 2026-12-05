@@ -19,8 +19,8 @@ export const E: ClusterContent = {
     },
     specialist: {
       name: 'Жанар Утебаева',
-      role: '{profession} в {company}',
-      hint: 'Ведёт проекты для разных брендов и любит истории о том, как всё запускалось.',
+      role: '{professionLower} в {company}',
+      hint: 'Ведёт проекты для разных брендов и охотно рассказывает, как они запускались.',
     },
     hints: {
       classmate: 'Ведёт студенческий бизнес-клуб и зовёт на встречи предпринимателей.',
@@ -34,7 +34,7 @@ export const E: ClusterContent = {
     {
       source: 'site',
       sourceName: 'hh.kz',
-      title: 'Вакансия: {profession}',
+      title: '{profession}',
       employer: '{company}',
       body:
         'Агентство ищет начинающего специалиста. Проекты для брендов, работа в команде ' +
@@ -54,7 +54,7 @@ export const E: ClusterContent = {
     {
       source: 'telegram',
       sourceName: 'телеграм-канал «Вакансии Астаны»',
-      title: 'Ищем в команду: {profession}',
+      title: 'В команду нужен {professionLower}',
       employer: 'IT-компания «Бит Дала»',
       body:
         'Запускаем новый сервис. Нужен человек, который умеет договариваться и доводить дело ' +

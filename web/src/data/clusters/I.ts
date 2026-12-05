@@ -20,7 +20,7 @@ export const I: ClusterContent = {
     },
     specialist: {
       name: 'Мадина Ахметова',
-      role: '{profession} в {company}',
+      role: '{professionLower} в {company}',
       hint: 'Шестой год работает в центре и охотно рассказывает новичкам о профессии.',
     },
     hints: {
@@ -35,7 +35,7 @@ export const I: ClusterContent = {
     {
       source: 'site',
       sourceName: 'hh.kz',
-      title: 'Вакансия: {profession}',
+      title: '{profession}',
       employer: '{company}',
       body:
         'Ищем выпускника в команду центра. Первые три месяца — с наставником, потом свои задачи. ' +
@@ -45,7 +45,7 @@ export const I: ClusterContent = {
     {
       source: 'paper',
       sourceName: 'газета «Жұмыс бар»',
-      title: 'Молодые специалисты в исследовательский центр',
+      title: 'Выпускники в исследовательский центр',
       employer: '«Талдау Центр»',
       body:
         'Центр при университете ищет выпускников по профилю. Участие в исследованиях, обучение, ' +
@@ -55,7 +55,7 @@ export const I: ClusterContent = {
     {
       source: 'telegram',
       sourceName: 'телеграм-канал «Вакансии Алматы»',
-      title: 'Ищем в команду: {profession}',
+      title: 'В команду нужен {professionLower}',
       employer: 'Сеть клиник «Дәрумед»',
       body:
         'Сеть клиник растёт и ищет специалистов в разные отделы. Обучение за счёт компании, ' +
@@ -91,7 +91,7 @@ export const I: ClusterContent = {
     },
     {
       name: '«Талдау Центр»',
-      about: 'Набирают молодых исследователей в проекты университета.',
+      about: 'Набирают начинающих исследователей в проекты университета.',
       cost: 1,
       relevant: true,
       why: 'В исследовательском центре нужны и врачи, и программисты, и аналитики. Удачный выбор.',

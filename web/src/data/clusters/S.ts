@@ -19,8 +19,8 @@ export const S: ClusterContent = {
     },
     specialist: {
       name: 'Сергей Ковалёв',
-      role: '{profession} в {company}',
-      hint: 'Седьмой год работает в школе и ведёт клуб для старшеклассников.',
+      role: '{professionLower} в {company}',
+      hint: 'Седьмой год работает в школе и всегда находит время для новичков.',
     },
     hints: {
       classmate: 'Увлекается киберспортом и ездит на турниры по всей стране.',
@@ -34,7 +34,7 @@ export const S: ClusterContent = {
     {
       source: 'site',
       sourceName: 'hh.kz',
-      title: 'Вакансия: {profession}',
+      title: '{profession}',
       employer: '{company}',
       body:
         'Школа ищет специалиста в команду. Можно без опыта: есть наставник и методическая ' +
@@ -44,7 +44,7 @@ export const S: ClusterContent = {
     {
       source: 'paper',
       sourceName: 'газета «Работа рядом»',
-      title: 'Молодые специалисты в учебный центр',
+      title: 'Начинающие специалисты в учебный центр',
       employer: 'Учебный центр «Ізгі Жол»',
       body:
         'Ищем выпускников: занятия, консультации, работа с людьми и документами. ' +
@@ -54,7 +54,7 @@ export const S: ClusterContent = {
     {
       source: 'telegram',
       sourceName: 'телеграм-канал «Работа в Шымкенте»',
-      title: 'Ищем в команду: {profession}',
+      title: 'В команду нужен {professionLower}',
       employer: 'Частная школа «Сәуле»',
       body:
         'Ищем специалиста в команду. Небольшие классы, поддержка коллег, работа ' +
