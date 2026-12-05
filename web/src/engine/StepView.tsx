@@ -1,6 +1,6 @@
 // Шаг уровня по step.kind: реплика, выбор, ввод, механика, ответ ИИ.
 // Шаг рисует себя через <Zone fallback>: механика своей <Zone> перекрывает диалог и сцену.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { uiGame } from '@/data/uiGame';
 import type { Progress } from '@/state';
 import { Choices } from '@/ui/Choices';
@@ -213,10 +213,26 @@ function AiDialog({
   );
 }
 
+/** Фокус в поле ввода шага, если фокус ни у кого (окно советника его не теряет). */
+function useFocusField(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active !== null && active !== document.body) return;
+      ref.current?.querySelector<HTMLElement>('textarea, input')?.focus();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+}
+
 function InputView({ step, env, onNext }: ViewProps<InputStep>) {
   const speaker = nameOf(env, step.speaker);
   const { state, ask } = useAiAnswer(env.advisor);
   const answerRef = useRef('');
+  const fieldRef = useRef<HTMLDivElement>(null);
+  useFocusField(fieldRef);
   const prompt = env.tpl(step.prompt);
 
   const submit = (text: string) => {
@@ -251,20 +267,22 @@ function InputView({ step, env, onNext }: ViewProps<InputStep>) {
         <DialogBox speaker={speaker} text={prompt} />
       </Zone>
       <Zone name="answer" fallback>
-        <TextInput
-          key={step.id}
-          prompt={prompt}
-          placeholder={env.tpl(step.placeholder ?? uiGame.step.placeholder)}
-          minWords={step.minWords}
-          maxChars={step.maxChars}
-          tooShort={
-            step.tooShort === undefined
-              ? uiGame.step.tooShort(step.minWords)
-              : env.tpl(step.tooShort)
-          }
-          busy={state.status === 'waiting'}
-          onSubmit={submit}
-        />
+        <div ref={fieldRef} className="step-field">
+          <TextInput
+            key={step.id}
+            prompt={prompt}
+            placeholder={env.tpl(step.placeholder ?? uiGame.step.placeholder)}
+            minWords={step.minWords}
+            maxChars={step.maxChars}
+            tooShort={
+              step.tooShort === undefined
+                ? uiGame.step.tooShort(step.minWords)
+                : env.tpl(step.tooShort)
+            }
+            busy={state.status === 'waiting'}
+            onSubmit={submit}
+          />
+        </div>
       </Zone>
     </>
   );

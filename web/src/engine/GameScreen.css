@@ -11,3 +11,8 @@
 .advisor-text {
   display: contents;
 }
+
+/* Обёртка поля ввода шага: только чтобы поставить фокус в поле, на вёрстку не влияет. */
+.step-field {
+  display: contents;
+}

@@ -52,6 +52,8 @@ function skipIntro() {
 /** Первая часть до шага ввода: реплика, выбор с ошибкой или без, короткий выбор. */
 function playCallChoices({ greetWrong }: { greetWrong: boolean }) {
   skipIntro();
+  // Вступление советника прочитано: «Понятно».
+  fireEvent.click(within(advisorPanel()).getByRole('button', { name: uiScreens.advisor.ok }));
   expect(dialogSays()).toContain(`Компания «${DEMO_COMPANY}», слушаю вас.`);
   enter();
 
@@ -220,6 +222,10 @@ describe('LevelRunner на демо-уровне', () => {
     renderDemo({ port });
     playCallChoices({ greetWrong: false });
 
+    // Фокус ни у кого — поле ввода получает его само (игра с клавиатуры).
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: /Отдел кадров на линии/ })).toHaveFocus();
+    });
     submitPitch();
     expect(screen.getByRole('textbox', { name: /Отдел кадров на линии/ })).toHaveAttribute(
       'aria-disabled',
