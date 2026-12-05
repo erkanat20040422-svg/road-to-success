@@ -4,6 +4,8 @@
 import type { ComponentType } from 'react';
 import { LEVELS } from '@/data/levels';
 import { LEVEL_IDS, STAGE_ORDER, type StageId } from '@/state';
+import { FinalScreen } from './final/FinalScreen';
+import { PlanScreen } from './plan/PlanScreen';
 import { ProfessionScreen } from './profession/ProfessionScreen';
 import { SelfScreen } from './self/SelfScreen';
 import { StartScreen } from './start/StartScreen';
@@ -21,6 +23,8 @@ export const STAGES: StageRegistry = {
   start: StartScreen,
   self: SelfScreen,
   profession: ProfessionScreen,
+  plan: PlanScreen,
+  final: FinalScreen,
 };
 
 /** Этапы, которые есть в игре: экраны из STAGES и уровни из LEVELS. Для карты (routeStations). */
