@@ -1,0 +1,24 @@
+/* Демо-уровень T-12: доска выбранных вопросов механики «выбери N» в слоте сцены 320×96 / 224×96. */
+.pick-board {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--u) * 8) calc(var(--u) * 12);
+  background: var(--c-paper-2);
+  box-shadow: inset 0 0 0 var(--u) var(--c-sand);
+}
+
+.pick-board__title {
+  margin: 0;
+  color: var(--c-wood);
+}
+
+.pick-board__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 2);
+  margin: 0;
+  padding-left: calc(var(--u) * 12);
+}

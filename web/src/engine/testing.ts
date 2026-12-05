@@ -70,7 +70,7 @@ function wait(ms: number, signal?: AbortSignal): Promise<void> {
  * Порт-заглушка с задержкой: через `ms` отдаёт `answer(type)` как ответ модели, а без него —
  * заготовку. Отмена — AbortError, как в контракте AiPort.
  */
-export function delayedAiPort(ms: number, answer?: (type: string) => string): AiPort {
+export function delayedAiPort(ms: number, answer?: (type: string) => string | undefined): AiPort {
   return {
     async text(request: AiTextRequest): Promise<AiAnswer<string>> {
       await wait(ms, request.signal);
