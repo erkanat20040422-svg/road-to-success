@@ -23,6 +23,9 @@ function renderRouter(progress: Progress | null, extra: Extra = {}, start?: Game
     const [view, setView] = useState<GameView>(start ?? { kind: 'stage' });
     return (
       <StageRouter
+        // Реестры по умолчанию пустые: тесты не зависят от экранов и уровней игры.
+        stages={{}}
+        levels={{}}
         view={view}
         onView={(next) => {
           views(next);
@@ -68,7 +71,7 @@ describe('StageRouter', () => {
       { type: 'setConsent', consent: true },
       { type: 'goToStage', stage: 'self' },
     ]);
-    renderRouter(progress, { dev: true, stages: {} });
+    renderRouter(progress, { dev: true });
     expect(dialogSays()).toBe(uiGame.stub.text(stageName('self')));
     expect(topTitle()).toContain(stageName('self'));
     expect(screen.getByText(uiGame.stub.title)).toBeInTheDocument();
@@ -109,7 +112,7 @@ describe('StageRouter', () => {
   });
 
   it('заглушка: «Дальше» отмечает этап пройденным и ведёт на карту', () => {
-    const { progressNow, views } = renderRouter(null, { dev: true, stages: {} });
+    const { progressNow, views } = renderRouter(null, { dev: true });
     expect(dialogSays()).toBe(uiGame.stub.text(stageName('start')));
     fireEvent.click(option(uiGame.stub.next));
     expect(progressNow().consent).toBe(true);
@@ -119,7 +122,7 @@ describe('StageRouter', () => {
   });
 
   it('прод: заглушек нет — этап без экрана ведёт на карту, где всё «скоро»', () => {
-    renderRouter(null, { dev: false, stages: {} });
+    renderRouter(null, { dev: false });
     expect(screen.queryByText(uiGame.stub.title)).toBeNull();
     expect(dialogSays()).toBe(uiGame.map.none);
     expect(screen.queryByRole('button', { name: uiGame.map.go })).toBeNull();

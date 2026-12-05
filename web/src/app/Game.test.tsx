@@ -37,7 +37,8 @@ function renderGame(progress: Progress | null, props: GameProps = {}) {
   const { seen, now } = progressSpy();
   render(
     <ProgressProvider storage={progress ? storageWith(progress) : memoryStorage()}>
-      <Game {...props} />
+      {/* Реестры по умолчанию пустые: тесты не зависят от экранов и уровней игры. */}
+      <Game stages={{}} levels={{}} {...props} />
       <ProgressProbe onProgress={seen} />
     </ProgressProvider>,
   );
@@ -60,7 +61,7 @@ describe('Game: переходы', () => {
   });
 
   it('dev: все этапы-заглушки проходятся от старта до финала, карта показывает пройденное', () => {
-    const { progressNow } = renderGame(null, { dev: true, levels: {}, stages: {} });
+    const { progressNow } = renderGame(null, { dev: true });
     // «Старт» карту перед собой не показывает.
     expect(onMap()).toBe(false);
     expect(dialogSays()).toBe(uiGame.stub.text(stageName('start')));
@@ -118,7 +119,6 @@ describe('Game: переходы', () => {
   it('пауза: «Карта» — карта; «Начать заново» — «Старт» с чистым прогрессом', () => {
     const { progressNow } = renderGame(levelsOpen('journ'), {
       dev: true,
-      stages: {},
       levels: { level1: tinyLevel },
     });
     fireEvent.click(option(uiGame.map.go));
