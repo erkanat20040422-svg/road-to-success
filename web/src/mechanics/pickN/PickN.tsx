@@ -137,9 +137,13 @@ function PickPanel({
     resetKey: texts.join('\n'),
   });
 
-  // Выбрано n с клавиатуры (фокус в списке) — фокус на «Готово»: Enter подтверждает, Tab вернёт к списку.
+  // Выбрано n, фокус в списке или ни на чём (цифры — общие хоткеи) — фокус на «Готово»: Enter
+  // подтверждает, а не снимает выбор под ▶. Tab вернёт к списку.
   useEffect(() => {
-    if (ready && groupRef.current?.contains(document.activeElement)) doneRef.current?.focus();
+    if (!ready) return;
+    const focused = document.activeElement;
+    const nowhere = focused === null || focused === document.body;
+    if (nowhere || groupRef.current?.contains(focused)) doneRef.current?.focus();
   }, [ready]);
 
   const doneButton = (

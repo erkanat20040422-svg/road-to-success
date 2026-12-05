@@ -142,6 +142,20 @@ describe('PickN', () => {
     expect(progressNow().levels.level2).toMatchObject({ stars: 3, score: 3, max: 3 });
   });
 
+  it('фокус ни на чём: n-я цифра переводит фокус на «Готово», Enter подтверждает', () => {
+    const progressNow = play();
+    act(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    expect(document.activeElement).toBe(document.body);
+    for (const key of ['1', '3', '4']) fireEvent.keyDown(document.body, { key });
+    expect(done()).toHaveFocus();
+    // Enter на кнопке вне группы — обычное нажатие кнопки (как в браузере), не хоткей группы.
+    fireEvent.keyDown(done(), { key: 'Enter' });
+    fireEvent.click(done());
+    expect(progressNow().levels.level2).toMatchObject({ score: 3, max: 3 });
+  });
+
   it('«Готово» до n выбранных ничего не делает', () => {
     const progressNow = play();
     fireEvent.click(option('Каким был ваш первый год?'));
