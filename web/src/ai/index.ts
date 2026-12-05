@@ -1,0 +1,36 @@
+// Публичный API клиента ИИ: контракт (port.ts, архитектор), сетевой порт и запросы по типам.
+export * from './port';
+export {
+  ASK_ENDPOINT,
+  ASK_TIMEOUT_MS,
+  createHttpAiPort,
+  failureCode,
+  type AiFailure,
+  type AiFallbackEvent,
+  type HttpAiPortOptions,
+} from './http';
+export {
+  AI_LIMITS,
+  LETTER_SLOTS,
+  advisorChatRequest,
+  careerPlanRequest,
+  clip,
+  findProfession,
+  hintRequest,
+  hrReactionRequest,
+  infoInterviewRequest,
+  interviewEvalRequest,
+  letterFeedbackRequest,
+  parseCareerPlan,
+  parseInterviewEval,
+  pitchFeedbackRequest,
+  profileNoteRequest,
+  resumeReviewRequest,
+  whyFeedbackRequest,
+  type ChatLine,
+  type HintParams,
+  type HintStep,
+  type LetterSlot,
+  type Profession,
+  type QuestionIndex,
+} from './requests';

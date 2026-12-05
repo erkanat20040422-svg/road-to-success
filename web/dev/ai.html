@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  Dev-страница T-17: запросы к ИИ через сетевой порт (POST /api/ask) по всем 11 типам.
+  Открывается в `make dev` по адресу /dev/ai.html. В продакшн-сборку не попадает:
+  vite build собирает только web/index.html, а этот файл никто не импортирует.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-17 · клиент ИИ (dev)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./ai.tsx"></script>
+  </body>
+</html>
